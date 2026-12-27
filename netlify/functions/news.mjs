@@ -3,6 +3,7 @@ import { getStore } from "@netlify/blobs";
 const STORE_NAME = "rail-watch-news";
 const ARTICLES_KEY = "articles";
 const SETTINGS_KEY = "settings";
+const SUBSCRIBERS_KEY = "subscribers";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -43,10 +44,53 @@ export default async (req) => {
       return json({ ok: true, articles, settings });
     }
 
-    // Verify PIN for all write actions
+    // Public POST: subscribe for news alerts (no admin PIN needed)
+    if (req.method === "POST" && action === "subscribe") {
+      const body = await req.json();
+      const contact = String(body?.contact || "").trim();
+      const name = String(body?.name || "पाठक").trim();
+      const type = String(body?.type || "whatsapp").trim();
+      if (!contact || contact.length < 5) {
+        return json({ ok: false, error: "कृपया सही WhatsApp नंबर या ईमेल दर्ज करें।" }, 400);
+      }
+      const subs = (await store.get(SUBSCRIBERS_KEY, { type: "json" })) || [];
+      const exists = subs.some(
+        (s) => String(s.contact || "").toLowerCase() === contact.toLowerCase()
+      );
+      if (!exists) {
+        const entry = {
+          id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          contact,
+          type,
+          createdAt: new Date().toISOString(),
+        };
+        subs.unshift(entry);
+        await store.setJSON(SUBSCRIBERS_KEY, subs);
+        return json({ ok: true, subscriber: entry, alreadySubscribed: false }, 201);
+      }
+      return json({ ok: true, alreadySubscribed: true });
+    }
+
+    // Verify PIN for all write / private admin actions
     const auth = isAuthorized(req);
     if (!auth.ok) {
       return json({ ok: false, error: auth.error }, auth.status);
+    }
+
+    // Admin GET: view subscriber list
+    if (req.method === "GET" && action === "subscribers") {
+      const subscribers = (await store.get(SUBSCRIBERS_KEY, { type: "json" })) || [];
+      return json({ ok: true, subscribers });
+    }
+
+    // Admin DELETE: remove a subscriber
+    if (req.method === "DELETE" && action === "subscriber") {
+      const id = url.searchParams.get("id");
+      const subs = (await store.get(SUBSCRIBERS_KEY, { type: "json" })) || [];
+      const filtered = subs.filter((s) => s.id !== id);
+      await store.setJSON(SUBSCRIBERS_KEY, filtered);
+      return json({ ok: true, deletedId: id });
     }
 
     if (action === "verify") {
@@ -69,12 +113,12 @@ export default async (req) => {
       const articles = (await store.get(ARTICLES_KEY, { type: "json" })) || [];
       const normalizedImages = Array.isArray(article.images)
         ? article.images
-          .filter((img) => img && img.url)
-          .slice(0, 3)
-          .map((img) => ({
-            url: String(img.url).trim(),
-            caption: String(img.caption || "").trim(),
-          }))
+            .filter((img) => img && img.url)
+            .slice(0, 3)
+            .map((img) => ({
+              url: String(img.url).trim(),
+              caption: String(img.caption || "").trim(),
+            }))
         : [];
       const firstImage = String(article.image || (normalizedImages[0]?.url || "")).trim();
       const newArticle = {

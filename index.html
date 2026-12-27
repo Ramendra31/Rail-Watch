@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>रेलवॉच (Rail Watch) - राष्ट्रीय हिंदी समाचार पत्र | उरई, जालौन एवं रेलवे ताज़ा ख़बरें</title>
+  <meta name="description" content="रेलवॉच (Rail Watch) - भारत सरकार से पंजीकृत राष्ट्रीय हिंदी समाचार पत्र (Reg. No.: UPBIL/2016/71409)। रेलवे, उरई, जालौन, उत्तर प्रदेश और देश-दुनिया की ताज़ा और विश्वसनीय ख़बरें पढ़ें।" />
+  <meta name="keywords" content="Rail Watch, रेलवॉच, Orai News, Jalaun News, Indian Railways News, UP News, Hindi Newspaper, UPBIL/2016/71409, Brij Mohan Niranjan, उरई समाचार, जालौन न्यूज़" />
+  <meta name="author" content="बृज मोहन निरंजन - रेलवॉच (Rail Watch)" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / WhatsApp / Facebook Share Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="रेलवॉच (Rail Watch)" />
+  <meta property="og:title" content="रेलवॉच (Rail Watch) - राष्ट्रीय हिंदी समाचार पत्र" />
+  <meta property="og:description" content="रेलवे, उरई, जालौन, उत्तर प्रदेश और देश की ताज़ा ख़बरें सबसे पहले।" />
+  <meta property="og:image" content="assets/train-logo.jpg" />
+
+  <!-- Structured Data for Google News & Search -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "NewsMediaOrganization",
+      "name": "रेलवॉच (Rail Watch)",
+      "alternateName": "Rail Watch Hindi Newspaper",
+      "url": "https://railwatch.in/",
+      "description": "भारत सरकार से पंजीकृत राष्ट्रीय हिंदी समाचार पत्र (Reg. No.: UPBIL/2016/71409) - कार्यालय: स्टेशन रोड, उरई (जालौन)",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Station Road",
+        "addressLocality": "Orai",
+        "addressRegion": "Uttar Pradesh",
+        "addressCountry": "IN"
+      }
+    }
+  </script>
+
+  <!-- Fonts: Serif Devanagari for headlines (classic newspaper feel) + Sans for crisp reading -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP BREAKING NEWS BAR (like realmedianetwork.in) -->
+  <div class="top-ticker-bar">
+    <div class="container ticker-inner">
+      <div class="date-badge" id="todayDateBadge">
+        <span class="cal-icon" aria-hidden="true">📅</span>
+        <span id="todayDateText">Dec 27, 2026</span>
+      </div>
+      <div class="ticker-label">ब्रेकिंग</div>
+      <div class="ticker-viewport" aria-live="polite">
+        <div class="ticker-track" id="breakingTickerTrack">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESS CARD STYLE MASTHEAD HEADER -->
+  <header class="masthead" id="top">
+    <div class="masthead-yellow">
+      <div class="container masthead-top-meta">
+        <span>राष्ट्रीय हिंदी समाचार पत्र</span>
+        <span class="govt-pill">भारत सरकार से पंजीकृत</span>
+        <span class="reg-no">Reg. No.: UPBIL/2016/71409</span>
+      </div>
+
+      <div class="container masthead-brand-row">
+        <a href="#home" class="brand-link" id="brandHomeLink" aria-label="रेलवॉच होम पेज">
+          <div class="brand-logo-wrap">
+            <img
+              src="assets/train-logo.jpg"
+              alt="रेलवॉच ट्रेन लोगो"
+              class="train-logo-img"
+              id="trainLogoImg"
+              onerror="this.style.display='none'; document.getElementById('trainLogoFallback').style.display='block';"
+            />
+            <!-- Crisp SVG fallback if image is missing -->
+            <svg id="trainLogoFallback" class="train-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+              <defs>
+                <linearGradient id="noseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="55%" stop-color="#e8f0ff"/>
+                  <stop offset="100%" stop-color="#cbd5e1"/>
+                </linearGradient>
+                <linearGradient id="blueStripe" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0b3b8c"/>
+                  <stop offset="100%" stop-color="#1d6fd8"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="56" fill="#ffdd1a"/>
+              <path d="M22 86 L38 30 Q60 12 82 30 L98 86 Q60 100 22 86 Z" fill="url(#noseGrad)" stroke="#0b3b8c" stroke-width="3"/>
+              <path d="M36 48 Q60 32 84 48 L88 60 Q60 48 32 60 Z" fill="#0f172a"/>
+              <path d="M26 70 Q60 58 94 70 L96 79 Q60 68 24 79 Z" fill="#d4145a"/>
+              <path d="M28 80 Q60 71 92 80 L94 87 Q60 96 26 87 Z" fill="url(#blueStripe)"/>
+              <circle cx="42" cy="70" r="4" fill="#fef08a"/>
+              <circle cx="78" cy="70" r="4" fill="#fef08a"/>
+              <rect x="16" y="92" width="88" height="4" rx="2" fill="#334155"/>
+              <rect x="24" y="99" width="72" height="3" rx="1.5" fill="#64748b"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-hindi">रेलवॉच</h1>
+            <div class="brand-english">
+              <span class="brand-en-title">RAIL WATCH</span>
+              <span class="brand-tagline">आपका विश्वसनीय क्षेत्रीय एवं राष्ट्रीय न्यूज़ नेटवर्क</span>
+            </div>
+          </div>
+        </a>
+
+        <button class="masthead-admin-btn" id="openAdminTopBtn" type="button" title="समाचार अपलोड करें">
+          <span>＋</span> ख़बर डालें
+        </button>
+      </div>
+    </div>
+
+    <div class="masthead-magenta-bar">
+      <div class="container magenta-inner">
+        <span>📍 कार्यालय : स्टेशन रोड, उरई (जालौन)</span>
+        <span class="sep">•</span>
+        <span>✍️ समाचार संपादक : बृज मोहन निरंजन</span>
+        <span class="sync-badge" id="storageModeBadge" title="डेटा स्टोरेज स्थिति">● स्थानीय मोड</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ADVERTISEMENT BANNER (like screenshot) -->
+  <div class="container ad-wrapper">
+    <div class="ad-banner" id="adBannerBox">
+      <div class="ad-content">
+        <span class="ad-label">विज्ञापन / ADVERTISEMENT</span>
+        <strong id="adBannerText">अपना विज्ञापन रेलवॉच न्यूज़ पोर्टल पर दें — उरई, जालौन एवं रेलवे नेटवर्क में सीधी पहुँच</strong>
+      </div>
+      <a href="#contact" class="ad-cta-btn" id="adBannerCta">संपर्क करें</a>
+    </div>
+  </div>
+
+  <!-- BLACK NAVIGATION BAR (exact realmedianetwork.in feel) -->
+  <nav class="main-nav" aria-label="मुख्य मेनू">
+    <div class="container nav-inner">
+      <button class="nav-hamburger" id="menuToggleBtn" type="button" aria-label="मेनू खोलें" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-links" id="desktopNavLinks">
+        <a href="#home" class="nav-link active" data-category="ALL">होम</a>
+        <a href="#category-रेलवे" class="nav-link" data-category="रेलवे">रेलवे</a>
+        <a href="#category-उरई / जालौन" class="nav-link" data-category="उरई / जालौन">उरई / जालौन</a>
+        <a href="#category-उत्तर प्रदेश" class="nav-link" data-category="उत्तर प्रदेश">उत्तर प्रदेश</a>
+        <a href="#category-देश" class="nav-link" data-category="देश">देश</a>
+        <a href="#category-राजनीति" class="nav-link" data-category="राजनीति">राजनीति</a>
+        <a href="#category-अपराध" class="nav-link" data-category="अपराध">अपराध</a>
+        <a href="#category-खेल" class="nav-link" data-category="खेल">खेल</a>
+        <a href="#contact" class="nav-link" data-action="contact">संपर्क</a>
+      </div>
+
+      <button class="nav-search-btn" id="searchToggleBtn" type="button" aria-label="खबर खोजें">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Expandable Search Bar -->
+    <div class="search-drawer" id="searchDrawer" hidden>
+      <div class="container search-drawer-inner">
+        <input type="search" id="searchInput" placeholder="ख़बर खोजें... (जैसे: उरई, रेलवे, ट्रेन, जालौन)" aria-label="ख़बर खोजें" />
+        <button type="button" id="searchClearBtn" class="btn-secondary btn-sm">हटाएँ</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MOBILE SLIDE-OUT MENU DRAWER -->
+  <div class="drawer-overlay" id="drawerOverlay" hidden></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="मोबाइल मेनू" hidden>
+    <div class="drawer-header">
+      <div class="drawer-title">रेलवॉच मेनू</div>
+      <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="बंद करें">✕</button>
+    </div>
+    <ul class="drawer-menu" id="mobileMenuList">
+      <li><a href="#home" data-category="ALL">🏠 होम (सभी ख़बरें)</a></li>
+      <li><a href="#category-ताज़ा ख़बर" data-category="ताज़ा ख़बर">⚡ ताज़ा ख़बरें</a></li>
+      <li><a href="#category-रेलवे" data-category="रेलवे">🚆 रेलवे</a></li>
+      <li><a href="#category-उरई / जालौन" data-category="उरई / जालौन">📍 उरई / जालौन</a></li>
+      <li><a href="#category-उत्तर प्रदेश" data-category="उत्तर प्रदेश">🗺️ उत्तर प्रदेश</a></li>
+      <li><a href="#category-देश" data-category="देश">🇮🇳 देश / राष्ट्रीय</a></li>
+      <li><a href="#category-राजनीति" data-category="राजनीति">🏛️ राजनीति</a></li>
+      <li><a href="#category-अपराध" data-category="अपराध">🚨 अपराध</a></li>
+      <li><a href="#category-शिक्षा" data-category="शिक्षा">🎓 शिक्षा व रोज़गार</a></li>
+      <li><a href="#category-खेल" data-category="खेल">🏏 खेल</a></li>
+      <li><a href="#contact" data-action="contact">📞 कार्यालय व संपर्क</a></li>
+      <li class="drawer-divider"></li>
+      <li><button type="button" class="drawer-admin-btn" id="drawerAdminBtn">✍️ रिपोर्टर लॉगिन / नई ख़बर डालें</button></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="container main-layout">
+    <!-- Active Filter Pill -->
+    <div class="active-filter-bar" id="activeFilterBar" hidden>
+      <span id="activeFilterLabel">श्रेणी: सभी</span>
+      <button type="button" id="resetFilterBtn" class="btn-link">सभी ख़बरें देखें ✕</button>
+    </div>
+
+    <!-- ARTICLE DETAIL VIEW (matching screenshot layout) -->
+    <article class="article-view card" id="articleView" hidden>
+      <div class="breadcrumb" id="articleBreadcrumb"></div>
+      <h2 class="article-view-title" id="articleViewTitle"></h2>
+      <div class="article-meta" id="articleViewMeta"></div>
+
+      <div class="article-share-row">
+        <a id="shareWhatsapp" class="share-btn share-wa" target="_blank" rel="noopener">WhatsApp शेयर</a>
+        <a id="shareFacebook" class="share-btn share-fb" target="_blank" rel="noopener">Facebook</a>
+        <button type="button" id="copyArticleLink" class="share-btn share-copy">लिंक कॉपी करें</button>
+        <button type="button" id="backToFeedBtn" class="share-btn share-back">← सभी ख़बरें</button>
+      </div>
+
+      <div class="article-hero-img-wrap" id="articleViewImgWrap"></div>
+      <p class="article-summary-lead" id="articleViewSummary"></p>
+      <div class="article-body" id="articleViewBody"></div>
+
+      <div class="related-section">
+        <h3 class="section-heading"><span>संबंधित ख़बरें</span></h3>
+        <div class="related-grid" id="relatedNewsGrid"></div>
+      </div>
+    </article>
+
+    <!-- HOME / FEED VIEW -->
+    <div class="content-grid" id="feedView">
+      <section class="primary-column" aria-label="मुख्य समाचार">
+        <!-- Lead / Featured Story Card (matches screenshot aesthetic) -->
+        <div id="featuredStoryContainer"></div>
+
+        <!-- Latest News Grid -->
+        <div class="section-header-row">
+          <h2 class="section-heading"><span id="feedHeadingText">ताज़ा ख़बरें</span></h2>
+          <button type="button" class="btn-admin-inline" id="inlinePostBtn">+ नई ख़बर लिखें</button>
+        </div>
+
+        <div class="news-grid" id="newsGrid"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <p>इस खोज या श्रेणी में अभी कोई ख़बर उपलब्ध नहीं है।</p>
+          <button type="button" class="btn-primary" id="emptyResetBtn">सभी ख़बरें देखें</button>
+        </div>
+      </section>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <!-- Editor / Newspaper Identity Card -->
+        <section class="card widget editor-widget">
+          <div class="editor-widget-bar">PRESS • रेलवॉच</div>
+          <h3 class="editor-name">बृज मोहन निरंजन</h3>
+          <p class="editor-role">समाचार संपादक (News Editor)</p>
+          <p class="editor-info">
+            <strong>रेलवॉच (Rail Watch)</strong><br />
+            राष्ट्रीय हिंदी समाचार पत्र<br />
+            भारत सरकार से पंजीकृत<br />
+            <span class="reg-highlight">Reg. No.: UPBIL/2016/71409</span>
+          </p>
+          <p class="editor-office">📍 कार्यालय : स्टेशन रोड, उरई (जालौन)</p>
+          <button type="button" class="btn-primary btn-full" id="sidebarAdminBtn">रिपोर्टर डैशबोर्ड खोलें</button>
+        </section>
+
+        <!-- Trending / Breaking Box -->
+        <section class="card widget">
+          <h3 class="section-heading"><span>प्रमुख ख़बरें</span></h3>
+          <ul class="trending-list" id="trendingList"></ul>
+        </section>
+
+        <!-- Contact & Advertise Box -->
+        <section class="card widget" id="contact">
+          <h3 class="section-heading"><span>संपर्क एवं विज्ञापन</span></h3>
+          <p class="contact-text">
+            ख़बर भेजने, प्रेस विज्ञप्ति या विज्ञापन के लिए संपर्क करें:
+          </p>
+          <ul class="contact-list">
+            <li><strong>कार्यालय:</strong> स्टेशन रोड, उरई (जालौन), उ.प्र.</li>
+            <li><strong>संपादक:</strong> बृज मोहन निरंजन</li>
+            <li><strong>पंजीकरण:</strong> UPBIL/2016/71409</li>
+            <li><strong>मोबाइल / WhatsApp:</strong> <span id="contactPhoneText">रिपोर्टर पैनल से जोड़ें</span></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>रेलवॉच (Rail Watch)</strong> — राष्ट्रीय हिंदी समाचार पत्र
+        <p>भारत सरकार से पंजीकृत • Reg. No.: UPBIL/2016/71409 • कार्यालय: स्टेशन रोड, उरई (जालौन)</p>
+      </div>
+      <div class="footer-links">
+        <a href="#home" data-category="ALL">होम</a>
+        <a href="#category-रेलवे" data-category="रेलवे">रेलवे</a>
+        <a href="#contact" data-action="contact">संपर्क</a>
+        <button type="button" class="footer-admin-link" id="footerAdminBtn">रिपोर्टर लॉगिन</button>
+      </div>
+      <div class="footer-copy">© <span id="footerYear">2026</span> रेलवॉच (Rail Watch). सर्वाधिकार सुरक्षित।</div>
+    </div>
+  </footer>
+
+  <!-- REPORTER ADMIN MODAL (Daily News Upload Panel) -->
+  <div class="modal-backdrop" id="adminModal" hidden role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="adminModalTitle">✍️ रेलवॉच रिपोर्टर डैशबोर्ड</h2>
+          <p class="modal-subtitle" id="adminModeSubtitle">रोज़ाना नई ख़बर अपलोड करें, फोटो जोड़ें और संपादित करें</p>
+        </div>
+        <button type="button" class="modal-close" id="adminCloseBtn" aria-label="बंद करें">✕</button>
+      </div>
+
+      <!-- STEP 1: PIN LOGIN -->
+      <div id="adminLoginScreen" class="admin-login-box">
+        <p id="pinHelpText">
+          आगे बढ़ने के लिए अपना रिपोर्टर पिन (PIN) दर्ज करें।<br />
+          <small>स्थानीय मोड डिफ़ॉल्ट पिन: <strong>2016</strong> (लाइव वेबसाइट पर Netlify में <code>ADMIN_PIN</code> सेट करें)।</small>
+        </p>
+        <form id="adminPinForm" class="pin-form">
+          <input type="password" id="adminPinInput" placeholder="पिन दर्ज करें" autocomplete="current-password" required />
+          <button type="submit" class="btn-primary">लॉगिन करें</button>
+        </form>
+        <div class="form-error" id="adminPinError" hidden></div>
+      </div>
+
+      <!-- STEP 2: DASHBOARD -->
+      <div id="adminDashboard" hidden>
+        <div class="admin-tabs">
+          <button type="button" class="tab-btn active" data-tab="postTab">➕ नई ख़बर डालें</button>
+          <button type="button" class="tab-btn" data-tab="manageTab">📰 प्रकाशित ख़बरें (<span id="manageCount">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="settingsTab">⚙️ सेटिंग्स / विज्ञापन</button>
+          <button type="button" class="tab-btn tab-logout" id="adminLogoutBtn">लॉगआउट</button>
+        </div>
+
+        <!-- POST / EDIT TAB -->
+        <div id="postTab" class="tab-content active">
+          <form id="newsForm" class="news-form">
+            <input type="hidden" id="editArticleId" />
+
+            <div class="form-group">
+              <label for="newsTitle">शीर्षक (Headline) *</label>
+              <input type="text" id="newsTitle" placeholder="उदाहरण: उरई स्टेशन पर नई ट्रेन का ठहराव शुरू..." required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="newsCategory">श्रेणी (Category) *</label>
+                <select id="newsCategory" required>
+                  <option value="रेलवे">रेलवे</option>
+                  <option value="उरई / जालौन">उरई / जालौन</option>
+                  <option value="ताज़ा ख़बर">ताज़ा ख़बर</option>
+                  <option value="उत्तर प्रदेश">उत्तर प्रदेश</option>
+                  <option value="देश">देश</option>
+                  <option value="राजनीति">राजनीति</option>
+                  <option value="अपराध">अपराध</option>
+                  <option value="शिक्षा">शिक्षा</option>
+                  <option value="खेल">खेल</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="newsDate">तारीख (Date) *</label>
+                <input type="date" id="newsDate" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="newsAuthor">रिपोर्टर / संपादक का नाम</label>
+              <input type="text" id="newsAuthor" value="बृज मोहन निरंजन" />
+            </div>
+
+            <div class="form-group">
+              <label for="newsSummary">संक्षिप्त परिचय (Short Summary)</label>
+              <textarea id="newsSummary" rows="2" placeholder="1-2 लाइन में मुख्य बात लिखें..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="newsContent">पूरी ख़बर (Full News Content) *</label>
+              <textarea id="newsContent" rows="6" placeholder="यहाँ पूरी ख़बर विस्तार से लिखें या मोबाइल में बोलकर टाइप करें..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>ख़बर की फोटो (Photo Upload या Image URL)</label>
+              <div class="photo-upload-row">
+                <input type="file" id="newsImageFile" accept="image/*" />
+                <input type="url" id="newsImageUrl" placeholder="या फोटो का इंटरनेट लिंक (https://...) पेस्ट करें" />
+              </div>
+              <div class="image-preview-wrap" id="imagePreviewWrap" hidden>
+                <img id="imagePreview" alt="चयनित फोटो" />
+                <button type="button" id="removeImageBtn" class="btn-secondary btn-sm">फोटो हटाएँ</button>
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <label class="check-label">
+                <input type="checkbox" id="newsBreaking" />
+                <span>ब्रेकिंग न्यूज़ (ऊपर पट्टी में दिखाएँ)</span>
+              </label>
+              <label class="check-label">
+                <input type="checkbox" id="newsFeatured" />
+                <span>मुख्य ख़बर (सबसे ऊपर बड़ी फोटो के साथ)</span>
+              </label>
+            </div>
+
+            <div class="form-status" id="newsFormStatus" hidden></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary btn-lg" id="saveNewsBtn">🚀 ख़बर प्रकाशित करें</button>
+              <button type="button" class="btn-secondary" id="cancelEditBtn" hidden>संपादन रद्द करें</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- MANAGE TAB -->
+        <div id="manageTab" class="tab-content" hidden>
+          <div class="manage-toolbar">
+            <button type="button" class="btn-secondary btn-sm" id="exportBackupBtn">⬇️ बैकअप डाउनलोड (JSON)</button>
+            <label class="btn-secondary btn-sm file-btn">
+              ⬆️ बैकअप अपलोड
+              <input type="file" id="importBackupInput" accept="application/json" hidden />
+            </label>
+          </div>
+          <div class="manage-list" id="manageNewsList"></div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="settingsTab" class="tab-content" hidden>
+          <form id="settingsForm" class="news-form">
+            <div class="form-group">
+              <label for="settingAdText">विज्ञापन बैनर टेक्स्ट</label>
+              <input type="text" id="settingAdText" placeholder="अपना विज्ञापन रेलवॉच न्यूज़ पोर्टल पर दें..." />
+            </div>
+            <div class="form-group">
+              <label for="settingPhone">कार्यालय मोबाइल / WhatsApp नंबर (सार्वजनिक संपर्क के लिए)</label>
+              <input type="text" id="settingPhone" placeholder="उदाहरण: +91 98XXXXXXXX" />
+            </div>
+            <div class="form-status" id="settingsStatus" hidden></div>
+            <button type="submit" class="btn-primary">सेटिंग्स सेव करें</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast" hidden role="status"></div>
+
+  <script src="sample-news.js"></script>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

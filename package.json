@@ -1,0 +1,10 @@
+{
+  "name": "rail-watch-news",
+  "version": "1.0.0",
+  "description": "Rail Watch (रेलवॉच) - National Hindi News Portal with Daily Reporter Admin Panel",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

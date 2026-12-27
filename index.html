@@ -110,9 +110,14 @@
           </div>
         </a>
 
-        <button class="masthead-admin-btn" id="openAdminTopBtn" type="button" title="समाचार अपलोड करें">
-          <span>＋</span> ख़बर डालें
-        </button>
+        <div class="masthead-actions">
+          <button class="masthead-sub-btn" id="openSubscribeTopBtn" type="button" title="नई ख़बर का अलर्ट पाएँ">
+            <span>🔔</span> सदस्य बनें
+          </button>
+          <button class="masthead-admin-btn" id="openAdminTopBtn" type="button" title="समाचार अपलोड करें">
+            <span>＋</span> ख़बर डालें
+          </button>
+        </div>
       </div>
     </div>
 
@@ -186,6 +191,7 @@
     <ul class="drawer-menu" id="mobileMenuList">
       <li><a href="#home" data-category="ALL">🏠 होम (सभी ख़बरें)</a></li>
       <li><a href="#epaper" id="openEpaperDrawerBtn">📰 ई-पेपर / न्यूज़ कटिंग</a></li>
+      <li><a href="#subscribe" id="openSubscribeDrawerBtn">🔔 सदस्य बनें / अलर्ट पाएँ</a></li>
       <li><a href="#category-ताज़ा ख़बर" data-category="ताज़ा ख़बर">⚡ ताज़ा ख़बरें</a></li>
       <li><a href="#category-रेलवे" data-category="रेलवे">🚆 रेलवे</a></li>
       <li><a href="#category-उरई / जालौन" data-category="उरई / जालौन">📍 उरई / जालौन</a></li>
@@ -270,6 +276,7 @@
           <p class="editor-office">📍 कार्यालय : स्टेशन रोड, उरई (जालौन)</p>
           <button type="button" class="btn-primary btn-full" id="sidebarAdminBtn">रिपोर्टर डैशबोर्ड खोलें</button>
           <button type="button" class="btn-epaper-sidebar btn-full" id="sidebarEpaperBtn">📰 ई-पेपर / कटिंग बनाएँ</button>
+          <button type="button" class="btn-subscribe-sidebar btn-full" id="sidebarSubscribeBtn">🔔 न्यूज़ अलर्ट सब्सक्राइब करें</button>
         </section>
 
         <!-- Trending / Breaking Box -->
@@ -342,6 +349,7 @@
         <div class="admin-tabs">
           <button type="button" class="tab-btn active" data-tab="postTab">➕ नई ख़बर डालें</button>
           <button type="button" class="tab-btn" data-tab="manageTab">📰 प्रकाशित ख़बरें (<span id="manageCount">0</span>)</button>
+          <button type="button" class="tab-btn" data-tab="subscribersTab">🔔 सदस्य (<span id="subCount">0</span>)</button>
           <button type="button" class="tab-btn" data-tab="settingsTab">⚙️ सेटिंग्स / विज्ञापन</button>
           <button type="button" class="tab-btn tab-logout" id="adminLogoutBtn">लॉगआउट</button>
         </div>
@@ -393,15 +401,40 @@
             </div>
 
             <div class="form-group">
-              <label>ख़बर की फोटो (Photo Upload या Image URL)</label>
-              <div class="photo-upload-row">
-                <input type="file" id="newsImageFile" accept="image/*" />
-                <input type="url" id="newsImageUrl" placeholder="या फोटो का इंटरनेट लिंक (https://...) पेस्ट करें" />
+              <label>ख़बर की फोटो और कैप्शन (1 से 3 फोटो अख़बार पट्टी स्टाइल में)</label>
+              <div class="photo-slots-grid" id="photoSlotsGrid">
+                <div class="admin-photo-slot" data-slot="0">
+                  <div class="slot-title">फोटो 1 (मुख्य)</div>
+                  <input type="file" id="newsImageFile0" accept="image/*" />
+                  <input type="url" id="newsImageUrl0" placeholder="या फोटो लिंक (https://...)" />
+                  <input type="text" id="newsImageCaption0" placeholder="फोटो 1 का कैप्शन (जैसे: बेतवा नदी किनारे मशीन)" />
+                  <div class="image-preview-wrap" id="imagePreviewWrap0" hidden>
+                    <img id="imagePreview0" alt="फोटो 1" />
+                    <button type="button" class="btn-secondary btn-sm" data-remove-slot="0">हटाएँ</button>
+                  </div>
+                </div>
+                <div class="admin-photo-slot" data-slot="1">
+                  <div class="slot-title">फोटो 2 (वैकल्पिक)</div>
+                  <input type="file" id="newsImageFile1" accept="image/*" />
+                  <input type="url" id="newsImageUrl1" placeholder="या फोटो लिंक (https://...)" />
+                  <input type="text" id="newsImageCaption1" placeholder="फोटो 2 का कैप्शन" />
+                  <div class="image-preview-wrap" id="imagePreviewWrap1" hidden>
+                    <img id="imagePreview1" alt="फोटो 2" />
+                    <button type="button" class="btn-secondary btn-sm" data-remove-slot="1">हटाएँ</button>
+                  </div>
+                </div>
+                <div class="admin-photo-slot" data-slot="2">
+                  <div class="slot-title">फोटो 3 (वैकल्पिक)</div>
+                  <input type="file" id="newsImageFile2" accept="image/*" />
+                  <input type="url" id="newsImageUrl2" placeholder="या फोटो लिंक (https://...)" />
+                  <input type="text" id="newsImageCaption2" placeholder="फोटो 3 का कैप्शन" />
+                  <div class="image-preview-wrap" id="imagePreviewWrap2" hidden>
+                    <img id="imagePreview2" alt="फोटो 3" />
+                    <button type="button" class="btn-secondary btn-sm" data-remove-slot="2">हटाएँ</button>
+                  </div>
+                </div>
               </div>
-              <div class="image-preview-wrap" id="imagePreviewWrap" hidden>
-                <img id="imagePreview" alt="चयनित फोटो" />
-                <button type="button" id="removeImageBtn" class="btn-secondary btn-sm">फोटो हटाएँ</button>
-              </div>
+              <small class="photo-hint">💡 फ़ोन से फोटो चुनते ही 1 सेकंड में नीचे छोटी प्रीव्यू फोटो दिखेगी — 1, 2 या 3 फोटो साथ में जोड़ने पर अख़बार की तरह बॉर्डर और कैप्शन के साथ दिखेंगी!</small>
             </div>
 
             <div class="checkbox-row">
@@ -434,6 +467,15 @@
             </label>
           </div>
           <div class="manage-list" id="manageNewsList"></div>
+        </div>
+
+        <!-- SUBSCRIBERS TAB -->
+        <div id="subscribersTab" class="tab-content" hidden>
+          <div class="manage-toolbar">
+            <button type="button" class="btn-secondary btn-sm" id="exportSubsCsvBtn">⬇️ सदस्य सूची डाउनलोड (CSV)</button>
+          </div>
+          <p class="photo-hint" style="margin-top:0;">नई ख़बर प्रकाशित करने के बाद नीचे से हर सदस्य को 1-क्लिक में WhatsApp अलर्ट भेज सकते हैं!</p>
+          <div class="manage-list" id="subscribersList"></div>
         </div>
 
         <!-- SETTINGS TAB -->
@@ -535,12 +577,58 @@
     </div>
   </div>
 
+  <!-- SUBSCRIBE & NOTIFICATION MODAL -->
+  <div class="modal-backdrop" id="subscribeModal" hidden role="dialog" aria-modal="true" aria-labelledby="subscribeModalTitle">
+    <div class="modal-panel cutting-modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="subscribeModalTitle">🔔 रेलवॉच न्यूज़ अलर्ट सब्सक्राइब करें</h2>
+          <p class="modal-subtitle">हर नई ख़बर प्रकाशित होते ही तुरंत सूचना पाएँ — बिल्कुल मुफ्त!</p>
+        </div>
+        <button type="button" class="modal-close" id="subscribeCloseBtn" aria-label="बंद करें">✕</button>
+      </div>
+      <div class="tab-content">
+        <div class="notif-box">
+          <div id="notifStatusBadge" class="notif-status">🔕 नोटिफिकेशन अभी बंद हैं</div>
+          <button type="button" class="btn-primary btn-full" id="enableBrowserNotifBtn">🔔 नोटिफिकेशन चालू करें</button>
+          <small class="photo-hint">इससे आपके मोबाइल / कंप्यूटर पर नई ख़बर आने पर घंटी अलर्ट दिखेगा।</small>
+        </div>
+
+        <hr class="modal-divider" />
+
+        <form id="subscribeForm" class="news-form">
+          <h3 style="margin:0;font-size:1rem;">📲 WhatsApp या Email पर ख़बर अलर्ट पाएँ</h3>
+          <div class="form-group">
+            <label for="subName">आपका नाम</label>
+            <input type="text" id="subName" placeholder="उदाहरण: राजेश कुमार" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="subType">माध्यम</label>
+              <select id="subType">
+                <option value="whatsapp">WhatsApp नंबर</option>
+                <option value="email">ईमेल (Email)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="subContact">WhatsApp नंबर / ईमेल *</label>
+              <input type="text" id="subContact" placeholder="98XXXXXXXX या email@..." required />
+            </div>
+          </div>
+          <div class="form-status" id="subFormStatus" hidden></div>
+          <button type="submit" class="btn-epaper-sidebar btn-full" id="subSubmitBtn">✅ मुफ्त सब्सक्राइब करें</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div class="toast" id="toast" hidden role="status"></div>
 
   <script src="sample-news.js"></script>
   <script src="app.js"></script>
   <script src="epaper.js"></script>
+  <script src="notifications.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

@@ -517,6 +517,16 @@
       }
     });
 
+    const cutBtn = document.getElementById("articleCuttingBtn");
+    if (cutBtn) {
+      cutBtn.addEventListener("click", () => {
+        const article = state.articles.find((a) => a.id === state.activeArticleId);
+        if (article && window.RailWatchEpaper) {
+          window.RailWatchEpaper.generateArticleCutting(article);
+        }
+      });
+    }
+
     window.addEventListener("hashchange", handleHash);
 
     initBackend().then(() => {

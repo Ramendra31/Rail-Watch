@@ -148,6 +148,7 @@
 
       <div class="nav-links" id="desktopNavLinks">
         <a href="#home" class="nav-link active" data-category="ALL">होम</a>
+        <a href="#epaper" class="nav-link nav-epaper-link" id="openEpaperNavBtn">📰 ई-पेपर</a>
         <a href="#category-रेलवे" class="nav-link" data-category="रेलवे">रेलवे</a>
         <a href="#category-उरई / जालौन" class="nav-link" data-category="उरई / जालौन">उरई / जालौन</a>
         <a href="#category-उत्तर प्रदेश" class="nav-link" data-category="उत्तर प्रदेश">उत्तर प्रदेश</a>
@@ -184,6 +185,7 @@
     </div>
     <ul class="drawer-menu" id="mobileMenuList">
       <li><a href="#home" data-category="ALL">🏠 होम (सभी ख़बरें)</a></li>
+      <li><a href="#epaper" id="openEpaperDrawerBtn">📰 ई-पेपर / न्यूज़ कटिंग</a></li>
       <li><a href="#category-ताज़ा ख़बर" data-category="ताज़ा ख़बर">⚡ ताज़ा ख़बरें</a></li>
       <li><a href="#category-रेलवे" data-category="रेलवे">🚆 रेलवे</a></li>
       <li><a href="#category-उरई / जालौन" data-category="उरई / जालौन">📍 उरई / जालौन</a></li>
@@ -214,6 +216,7 @@
       <div class="article-meta" id="articleViewMeta"></div>
 
       <div class="article-share-row">
+        <button type="button" id="articleCuttingBtn" class="share-btn share-cut">✂️ न्यूज़ कटिंग (PNG)</button>
         <a id="shareWhatsapp" class="share-btn share-wa" target="_blank" rel="noopener">WhatsApp शेयर</a>
         <a id="shareFacebook" class="share-btn share-fb" target="_blank" rel="noopener">Facebook</a>
         <button type="button" id="copyArticleLink" class="share-btn share-copy">लिंक कॉपी करें</button>
@@ -266,6 +269,7 @@
           </p>
           <p class="editor-office">📍 कार्यालय : स्टेशन रोड, उरई (जालौन)</p>
           <button type="button" class="btn-primary btn-full" id="sidebarAdminBtn">रिपोर्टर डैशबोर्ड खोलें</button>
+          <button type="button" class="btn-epaper-sidebar btn-full" id="sidebarEpaperBtn">📰 ई-पेपर / कटिंग बनाएँ</button>
         </section>
 
         <!-- Trending / Breaking Box -->
@@ -451,11 +455,92 @@
     </div>
   </div>
 
+  <!-- E-PAPER & NEWSPAPER CUTTING MODAL -->
+  <div class="modal-backdrop" id="epaperModal" hidden role="dialog" aria-modal="true" aria-labelledby="epaperModalTitle">
+    <div class="modal-panel epaper-modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="epaperModalTitle">📰 रेलवॉच ई-पेपर एवं न्यूज़ कटिंग</h2>
+          <p class="modal-subtitle">उरई (जालौन) संस्करण • किसी भी ख़बर की कटिंग डाउनलोड करें या WhatsApp पर शेयर करें</p>
+        </div>
+        <button type="button" class="modal-close" id="epaperCloseBtn" aria-label="बंद करें">✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="tab-btn active" data-epaper-tab="epaperSheetTab">📰 आज का ई-पेपर</button>
+        <button type="button" class="tab-btn" data-epaper-tab="epaperClipperTab">✂️ अख़बार के पन्ने से कटिंग काटें</button>
+      </div>
+
+      <!-- TAB 1: AUTO BROADSHEET E-PAPER -->
+      <div id="epaperSheetTab" class="epaper-tab-body">
+        <div class="epaper-toolbar">
+          <div class="epaper-toolbar-group">
+            <label for="epaperDateFilter">तारीख चुनें:</label>
+            <input type="date" id="epaperDateFilter" />
+            <button type="button" class="btn-secondary btn-sm" id="epaperAllDatesBtn">सभी तारीख़ें</button>
+          </div>
+          <div class="epaper-toolbar-group">
+            <button type="button" class="btn-secondary btn-sm" id="epaperZoomOutBtn" aria-label="ज़ूम आउट">−</button>
+            <span id="epaperZoomLabel" class="epaper-zoom-label">100%</span>
+            <button type="button" class="btn-secondary btn-sm" id="epaperZoomInBtn" aria-label="ज़ूम इन">+</button>
+          </div>
+        </div>
+        <div class="epaper-edition-info">संस्करण: <strong id="epaperEditionDate">आज</strong> • हर ख़बर पर <strong>✂️ कटिंग बनाएँ</strong> बटन दबाएँ</div>
+        <div class="epaper-scroll-area">
+          <div class="epaper-broadsheet" id="epaperBroadsheet"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CUSTOM PRINTED PAGE PHOTO CLIPPER -->
+      <div id="epaperClipperTab" class="epaper-tab-body" hidden>
+        <div class="clipper-instructions">
+          <strong>1.</strong> छपे हुए अख़बार के पन्ने की साफ़ फोटो अपलोड करें। &nbsp;
+          <strong>2.</strong> फोटो पर उंगली या माउस से खींचकर ख़बर चुनें। &nbsp;
+          <strong>3.</strong> <strong>रेलवॉच ब्रांडेड कटिंग</strong> बनाकर WhatsApp पर भेजें!
+        </div>
+        <div class="clipper-toolbar">
+          <label class="btn-primary file-btn">
+            📷 अख़बार के पन्ने की फोटो चुनें
+            <input type="file" id="clipperFileInput" accept="image/*" hidden />
+          </label>
+          <button type="button" class="btn-secondary btn-sm" id="resetClipSelectionBtn">चयन हटाएँ</button>
+          <button type="button" class="btn-epaper-sidebar" id="makeCustomClipBtn" disabled>✂️ ब्रांडेड कटिंग बनाएँ</button>
+        </div>
+        <div class="clipper-canvas-wrap" id="clipperCanvasWrap" hidden>
+          <canvas id="clipperCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUTTING PREVIEW MODAL -->
+  <div class="modal-backdrop" id="cuttingModal" hidden role="dialog" aria-modal="true" aria-labelledby="cuttingPreviewTitle">
+    <div class="modal-panel cutting-modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="cuttingPreviewTitle">रेलवॉच न्यूज़ कटिंग</h2>
+          <p class="modal-subtitle">WhatsApp, Facebook या प्रिंट के लिए तैयार PNG कटिंग</p>
+        </div>
+        <button type="button" class="modal-close" id="cuttingCloseBtn" aria-label="बंद करें">✕</button>
+      </div>
+      <div class="cutting-preview-body">
+        <div class="cutting-actions">
+          <button type="button" class="btn-primary" id="downloadCuttingBtn">📥 डाउनलोड कटिंग (PNG)</button>
+          <button type="button" class="share-btn share-wa" id="shareCuttingBtn">📲 WhatsApp पर कटिंग शेयर करें</button>
+        </div>
+        <div class="cutting-img-frame">
+          <img id="cuttingPreviewImg" alt="रेलवॉच न्यूज़ कटिंग" />
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div class="toast" id="toast" hidden role="status"></div>
 
   <script src="sample-news.js"></script>
   <script src="app.js"></script>
+  <script src="epaper.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

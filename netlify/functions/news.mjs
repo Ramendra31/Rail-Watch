@@ -67,6 +67,16 @@ export default async (req) => {
         return json({ ok: false, error: "शीर्षक और पूरी ख़बर आवश्यक हैं।" }, 400);
       }
       const articles = (await store.get(ARTICLES_KEY, { type: "json" })) || [];
+      const normalizedImages = Array.isArray(article.images)
+        ? article.images
+          .filter((img) => img && img.url)
+          .slice(0, 3)
+          .map((img) => ({
+            url: String(img.url).trim(),
+            caption: String(img.caption || "").trim(),
+          }))
+        : [];
+      const firstImage = String(article.image || (normalizedImages[0]?.url || "")).trim();
       const newArticle = {
         id: article.id || `rw-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         title: String(article.title).trim(),
@@ -74,7 +84,8 @@ export default async (req) => {
         author: String(article.author || "बृज मोहन निरंजन").trim(),
         summary: String(article.summary || "").trim(),
         content: String(article.content).trim(),
-        image: String(article.image || "").trim(),
+        image: firstImage,
+        images: normalizedImages,
         date: article.date || new Date().toISOString().slice(0, 10),
         breaking: Boolean(article.breaking),
         featured: Boolean(article.featured),

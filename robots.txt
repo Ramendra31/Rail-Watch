@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://railwatch.in/sitemap.xml
+Sitemap: https://rail-watch-orai.netlify.app/sitemap.xml

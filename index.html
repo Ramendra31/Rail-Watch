@@ -8,6 +8,9 @@
   <meta name="keywords" content="Rail Watch, रेलवॉच, Orai News, Jalaun News, Indian Railways News, UP News, Hindi Newspaper, UPBIL/2016/71409, Brij Mohan Niranjan, उरई समाचार, जालौन न्यूज़" />
   <meta name="author" content="बृज मोहन निरंजन - रेलवॉच (Rail Watch)" />
   <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#c8105c" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/train-logo.jpg" />
 
   <!-- Open Graph / WhatsApp / Facebook Share Preview -->
   <meta property="og:type" content="website" />
@@ -111,6 +114,9 @@
         </a>
 
         <div class="masthead-actions">
+          <button class="masthead-sub-btn" id="openInstallTopBtn" type="button" title="होम स्क्रीन / ऐप की तरह जोड़ें">
+            <span>📲</span> होम स्क्रीन
+          </button>
           <button class="masthead-sub-btn" id="openSubscribeTopBtn" type="button" title="नई ख़बर का अलर्ट पाएँ">
             <span>🔔</span> सदस्य बनें
           </button>
@@ -192,6 +198,7 @@
       <li><a href="#home" data-category="ALL">🏠 होम (सभी ख़बरें)</a></li>
       <li><a href="#epaper" id="openEpaperDrawerBtn">📰 ई-पेपर / न्यूज़ कटिंग</a></li>
       <li><a href="#subscribe" id="openSubscribeDrawerBtn">🔔 सदस्य बनें / अलर्ट पाएँ</a></li>
+      <li><a href="#install" id="openInstallDrawerBtn">📲 होम स्क्रीन पर जोड़ें</a></li>
       <li><a href="#category-ताज़ा ख़बर" data-category="ताज़ा ख़बर">⚡ ताज़ा ख़बरें</a></li>
       <li><a href="#category-रेलवे" data-category="रेलवे">🚆 रेलवे</a></li>
       <li><a href="#category-उरई / जालौन" data-category="उरई / जालौन">📍 उरई / जालौन</a></li>
@@ -277,6 +284,7 @@
           <button type="button" class="btn-primary btn-full" id="sidebarAdminBtn">रिपोर्टर डैशबोर्ड खोलें</button>
           <button type="button" class="btn-epaper-sidebar btn-full" id="sidebarEpaperBtn">📰 ई-पेपर / कटिंग बनाएँ</button>
           <button type="button" class="btn-subscribe-sidebar btn-full" id="sidebarSubscribeBtn">🔔 न्यूज़ अलर्ट सब्सक्राइब करें</button>
+          <button type="button" class="btn-secondary btn-full" style="margin-top:8px;" id="sidebarInstallBtn">📲 होम स्क्रीन / ऐप बनाएँ</button>
         </section>
 
         <!-- Trending / Breaking Box -->
@@ -622,6 +630,38 @@
     </div>
   </div>
 
+  <!-- ADD TO HOME SCREEN / HOMEPAGE MODAL -->
+  <div class="modal-backdrop" id="installModal" hidden role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-panel cutting-modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="installModalTitle">📲 रेलवॉच को होम स्क्रीन / होमपेज बनाएँ</h2>
+          <p class="modal-subtitle">एक टैप में रोज़ाना ताज़ा ख़बरें पढ़ें — बिल्कुल मोबाइल ऐप की तरह!</p>
+        </div>
+        <button type="button" class="modal-close" id="installCloseBtn" aria-label="बंद करें">✕</button>
+      </div>
+      <div class="tab-content">
+        <button type="button" class="btn-primary btn-full btn-lg" id="installPromptBtn" hidden>📲 अभी होम स्क्रीन पर जोड़ें (1-टैप)</button>
+
+        <div class="notif-box" style="text-align:left;margin-top:10px;">
+          <strong>📱 Android मोबाइल (Chrome):</strong>
+          <span>ऊपर दाईं ओर <strong>⋮ (3 डॉट)</strong> दबाएँ → <strong>"Add to Home screen" / "Install app"</strong> चुनें → <strong>Add</strong> दबाएँ।</span>
+        </div>
+
+        <div class="notif-box" style="text-align:left;margin-top:10px;">
+          <strong>🍎 iPhone (Safari):</strong>
+          <span>नीचे बीच में <strong>Share (↑)</strong> बटन दबाएँ → <strong>"Add to Home Screen"</strong> चुनें → <strong>Add</strong> दबाएँ।</span>
+        </div>
+
+        <div class="notif-box" style="text-align:left;margin-top:10px;">
+          <strong>💻 कंप्यूटर / लैपटॉप (Chrome / Edge):</strong>
+          <span>लिंक कॉपी करके ब्राउज़र की <strong>Settings → On startup / Home page</strong> में पेस्ट करें — या <strong>Ctrl + D</strong> दबाकर बुकमार्क करें।</span>
+          <button type="button" class="btn-secondary btn-sm" id="copyHomeUrlBtn" style="align-self:flex-start;">🔗 वेबसाइट लिंक कॉपी करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div class="toast" id="toast" hidden role="status"></div>
 
@@ -629,6 +669,7 @@
   <script src="app.js"></script>
   <script src="epaper.js"></script>
   <script src="notifications.js"></script>
+  <script src="install-app.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

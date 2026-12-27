@@ -1,0 +1,18 @@
+{
+  "name": "रेलवॉच (Rail Watch) - राष्ट्रीय हिंदी समाचार पत्र",
+  "short_name": "रेलवॉच",
+  "description": "उरई, जालौन, रेलवे, उत्तर प्रदेश और देश-दुनिया की ताज़ा ख़बरें व ई-पेपर",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffdd1a",
+  "theme_color": "#c8105c",
+  "lang": "hi",
+  "icons": [
+    {
+      "src": "assets/train-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

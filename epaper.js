@@ -193,7 +193,7 @@
     const summaryLines = article.summary ? wrapLines(mctx, article.summary, innerW - 28) : [];
 
     mctx.font = "500 29px 'Noto Sans Devanagari', sans-serif";
-    const bodyLines = wrapLines(mctx, article.content || "", innerW).slice(0, 42);
+    const bodyLines = wrapLines(mctx, article.content || "", innerW); // Full news — no truncation!
 
     const headerH = 188;
     const footerH = 60;
@@ -214,9 +214,12 @@
     const photoStripTotalH = photoEntries.length ? stripPhotoH + captionStripH + 28 : 0;
 
     const bodyH = bodyLines.length * 46;
-    const totalH = headerH + catRowH + titleH + metaH + summaryH + photoStripTotalH + bodyH + 54 + footerH;
+    const rawTotalH = headerH + catRowH + titleH + metaH + summaryH + photoStripTotalH + bodyH + 54 + footerH;
+    const totalH = rawTotalH;
 
-    const SCALE = 2; // 1920px wide HD PNG (matches WhatsApp HD ceiling for razor-sharp Hindi text)
+    // Keep full 2x HD sharpness unless the article is extremely tall (prevents mobile browser canvas crash)
+    const maxSafeHeight = 15000;
+    const SCALE = rawTotalH * 2 <= maxSafeHeight ? 2 : Math.max(1, maxSafeHeight / rawTotalH);
     const canvas = document.createElement("canvas");
     canvas.width = width * SCALE;
     canvas.height = totalH * SCALE;
@@ -472,7 +475,7 @@
             <div class="epaper-clip-meta">📅 ${esc(window.RailWatch.formatDisplayDate(a.date))} • ✍️ ${esc(a.author || "रेलवॉच")}</div>
             ${a.summary ? `<p class="epaper-clip-summary epaper-yellow-strap">${esc(a.summary)}</p>` : ""}
             ${window.RailWatch.photoStripMarkup ? window.RailWatch.photoStripMarkup(a) : a.image ? `<img src="${esc(a.image)}" alt="${esc(a.title)}" class="epaper-clip-img" />` : ""}
-            <p class="epaper-clip-body">${esc((a.content || "").slice(0, idx === 0 ? 520 : 280))}${(a.content || "").length > (idx === 0 ? 520 : 280) ? "..." : ""}</p>
+            <p class="epaper-clip-body" style="white-space:pre-wrap;">${esc(a.content || "")}</p>
           </article>
         `
           )

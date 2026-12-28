@@ -213,8 +213,10 @@
           : 255;
     const photoStripTotalH = photoEntries.length ? stripPhotoH + captionStripH + 28 : 0;
 
-    const bodyH = bodyLines.length * 46;
-    const rawTotalH = headerH + catRowH + titleH + metaH + summaryH + photoStripTotalH + bodyH + 54 + footerH;
+    // Exact height calculation so there is ZERO blank space above the footer!
+    const bodyH = bodyLines.reduce((sum, line) => sum + (line === "" ? 16 : 42), 0);
+    const bottomPad = 24;
+    const rawTotalH = headerH + catRowH + titleH + metaH + summaryH + photoStripTotalH + bodyH + bottomPad + footerH;
     const totalH = rawTotalH;
 
     // Keep full 2x HD sharpness unless the article is extremely tall (prevents mobile browser canvas crash)
@@ -359,10 +361,10 @@
     ctx.font = "500 29px 'Noto Sans Devanagari', sans-serif";
     for (const line of bodyLines) {
       if (line === "") {
-        y += 22;
+        y += 16;
       } else {
         ctx.fillText(line, pad, y);
-        y += 46;
+        y += 42;
       }
     }
 

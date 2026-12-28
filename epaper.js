@@ -162,10 +162,21 @@
       await document.fonts.ready;
     }
 
-    const [logoImg, photoImg] = await Promise.all([
+    const articleImgs = window.RailWatch.getArticleImages
+      ? window.RailWatch.getArticleImages(article)
+      : article.image
+        ? [{ url: article.image, caption: "" }]
+        : [];
+
+    const [logoImg, ...loadedPhotos] = await Promise.all([
       loadImageSafe("assets/train-logo.jpg"),
-      loadImageSafe(article.image || ""),
+      ...articleImgs.slice(0, 3).map((item) => loadImageSafe(item.url)),
     ]);
+
+    const photoEntries = articleImgs
+      .slice(0, 3)
+      .map((item, idx) => ({ img: loadedPhotos[idx], caption: item.caption || "" }))
+      .filter((entry) => entry.img);
 
     // Measure text on temp canvas first
     const measureCanvas = document.createElement("canvas");
@@ -174,7 +185,7 @@
     mctx.font = "900 38px 'Noto Serif Devanagari', serif";
     const titleLines = wrapLines(mctx, article.title, innerW);
 
-    mctx.font = "700 22px 'Noto Sans Devanagari', sans-serif";
+    mctx.font = "800 22px 'Noto Sans Devanagari', sans-serif";
     const summaryLines = article.summary ? wrapLines(mctx, article.summary, innerW - 22) : [];
 
     mctx.font = "400 23px 'Noto Sans Devanagari', sans-serif";
@@ -185,18 +196,30 @@
     const catRowH = 54;
     const titleH = titleLines.length * 52;
     const metaH = 42;
-    const photoH = photoImg
-      ? Math.min(440, Math.round((photoImg.height / photoImg.width) * innerW))
-      : 0;
-    const photoGap = photoImg ? 22 : 0;
-    const summaryH = summaryLines.length ? summaryLines.length * 34 + 32 : 0;
-    const bodyH = bodyLines.length * 37;
-    const totalH = headerH + catRowH + titleH + metaH + photoH + photoGap + summaryH + bodyH + 46 + footerH;
+    const summaryH = summaryLines.length ? summaryLines.length * 34 + 26 : 0;
 
+    // Newspaper framed photo strip height (1, 2, or 3 photos side by side!)
+    const hasCaptions = photoEntries.some((p) => p.caption);
+    const captionStripH = hasCaptions ? 46 : 0;
+    const stripPhotoH =
+      photoEntries.length === 0
+        ? 0
+        : photoEntries.length === 1
+          ? Math.min(430, Math.round((photoEntries[0].img.height / photoEntries[0].img.width) * innerW))
+          : 235;
+    const photoStripTotalH = photoEntries.length ? stripPhotoH + captionStripH + 24 : 0;
+
+    const bodyH = bodyLines.length * 37;
+    const totalH = headerH + catRowH + titleH + metaH + summaryH + photoStripTotalH + bodyH + 46 + footerH;
+
+    const SCALE = 2; // 2x Retina HD (1800px wide) so Hindi text stays razor-sharp on WhatsApp
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = totalH;
+    canvas.width = width * SCALE;
+    canvas.height = totalH * SCALE;
     const ctx = canvas.getContext("2d");
+    ctx.scale(SCALE, SCALE);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     // Crisp newspaper paper background
     ctx.fillStyle = "#fffdf7";
@@ -252,32 +275,80 @@
     ctx.stroke();
     y += metaH;
 
-    // Photo
-    if (photoImg) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(pad, y, innerW, photoH, 8);
-      ctx.clip();
-      ctx.drawImage(photoImg, pad, y, innerW, photoH);
-      ctx.restore();
-      y += photoH + photoGap;
-    }
-
-    // Summary box
+    // Yellow strapline summary bar (classic Hindi newspaper style!)
     if (summaryLines.length) {
-      const boxH = summaryLines.length * 34 + 20;
-      ctx.fillStyle = "#fff8d6";
+      const boxH = summaryLines.length * 34 + 14;
+      ctx.fillStyle = "#ffdd1a";
       ctx.fillRect(pad, y, innerW, boxH);
-      ctx.fillStyle = "#c8105c";
-      ctx.fillRect(pad, y, 6, boxH);
-      ctx.fillStyle = "#1f2937";
-      ctx.font = "700 22px 'Noto Sans Devanagari', sans-serif";
-      let sy = y + 32;
+      ctx.fillStyle = "#111827";
+      ctx.font = "800 22px 'Noto Sans Devanagari', sans-serif";
+      let sy = y + 30;
       for (const line of summaryLines) {
-        ctx.fillText(line, pad + 18, sy);
+        ctx.fillText(line, pad + 14, sy);
         sy += 34;
       }
-      y += boxH + 20;
+      y += boxH + 14;
+    }
+
+    // Framed newspaper photo strip (1, 2, or 3 photos side by side with captions!)
+    if (photoEntries.length > 0) {
+      const count = photoEntries.length;
+      const gap = 12;
+      const boxW = (innerW - gap * (count - 1)) / count;
+
+      photoEntries.forEach((entry, idx) => {
+        const bx = pad + idx * (boxW + gap);
+        const by = y;
+        const boxTotalH = stripPhotoH + captionStripH;
+
+        // Crisp black box border
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(bx, by, boxW, boxTotalH);
+
+        // Cover-crop photo cleanly inside frame
+        const iw = entry.img.width;
+        const ih = entry.img.height;
+        const targetRatio = boxW / stripPhotoH;
+        const imgRatio = iw / ih;
+        let sx = 0, sy = 0, sw = iw, sh = ih;
+        if (imgRatio > targetRatio) {
+          sw = ih * targetRatio;
+          sx = (iw - sw) / 2;
+        } else {
+          sh = iw / targetRatio;
+          sy = (ih - sh) / 2;
+        }
+        ctx.drawImage(entry.img, sx, sy, sw, sh, bx, by, boxW, stripPhotoH);
+
+        // Caption strip below photo
+        if (hasCaptions) {
+          ctx.strokeStyle = "#111827";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(bx, by + stripPhotoH);
+          ctx.lineTo(bx + boxW, by + stripPhotoH);
+          ctx.stroke();
+
+          ctx.fillStyle = "#111827";
+          ctx.font = count === 1
+            ? "700 18px 'Noto Sans Devanagari', sans-serif"
+            : "700 15px 'Noto Sans Devanagari', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(
+            (entry.caption || "").slice(0, count === 1 ? 75 : 36),
+            bx + boxW / 2,
+            by + stripPhotoH + 29
+          );
+          ctx.textAlign = "left";
+        }
+
+        // Outer black frame
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, boxW, boxTotalH);
+      });
+
+      y += stripPhotoH + captionStripH + 24;
     }
 
     // Body text
@@ -399,8 +470,8 @@
             </div>
             <h3 class="epaper-clip-title">${esc(a.title)}</h3>
             <div class="epaper-clip-meta">📅 ${esc(window.RailWatch.formatDisplayDate(a.date))} • ✍️ ${esc(a.author || "रेलवॉच")}</div>
-            ${a.image ? `<img src="${esc(a.image)}" alt="${esc(a.title)}" class="epaper-clip-img" />` : ""}
-            ${a.summary ? `<p class="epaper-clip-summary">${esc(a.summary)}</p>` : ""}
+            ${a.summary ? `<p class="epaper-clip-summary epaper-yellow-strap">${esc(a.summary)}</p>` : ""}
+            ${window.RailWatch.photoStripMarkup ? window.RailWatch.photoStripMarkup(a) : a.image ? `<img src="${esc(a.image)}" alt="${esc(a.title)}" class="epaper-clip-img" />` : ""}
             <p class="epaper-clip-body">${esc((a.content || "").slice(0, idx === 0 ? 520 : 280))}${(a.content || "").length > (idx === 0 ? 520 : 280) ? "..." : ""}</p>
           </article>
         `
@@ -488,10 +559,14 @@
     const footerH = 58;
     const totalH = headerH + pad + drawnH + pad + footerH;
 
+    const SCALE = 2; // 2x Retina HD (1800px wide) for crisp clipped cuttings on WhatsApp
     const canvas = document.createElement("canvas");
-    canvas.width = outW;
-    canvas.height = totalH;
+    canvas.width = outW * SCALE;
+    canvas.height = totalH * SCALE;
     const ctx = canvas.getContext("2d");
+    ctx.scale(SCALE, SCALE);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, outW, totalH);
@@ -584,7 +659,7 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 1100;
+          const maxW = 1600; // Keep uploaded printed newspaper page sharp for HD cutting crops
           const scale = img.width > maxW ? maxW / img.width : 1;
           clipperCanvas.width = Math.round(img.width * scale);
           clipperCanvas.height = Math.round(img.height * scale);

@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- TOP BREAKING NEWS BAR (like realmedianetwork.in) -->
@@ -187,6 +187,21 @@
     </div>
   </nav>
 
+  <!-- EASY SWIPE CATEGORY CHIPS (great for phones!) -->
+  <div class="category-chips-bar" aria-label="त्वरित श्रेणियाँ">
+    <div class="container chips-inner">
+      <button type="button" class="chip-btn active" data-category="ALL">सभी</button>
+      <button type="button" class="chip-btn" data-category="रेलवे">🚆 रेलवे</button>
+      <button type="button" class="chip-btn" data-category="उरई / जालौन">📍 उरई / जालौन</button>
+      <button type="button" class="chip-btn" data-category="उत्तर प्रदेश">उत्तर प्रदेश</button>
+      <button type="button" class="chip-btn" data-category="देश">देश</button>
+      <button type="button" class="chip-btn" data-category="राजनीति">राजनीति</button>
+      <button type="button" class="chip-btn" data-category="अपराध">अपराध</button>
+      <button type="button" class="chip-btn" data-category="शिक्षा">शिक्षा</button>
+      <button type="button" class="chip-btn" data-category="खेल">खेल</button>
+    </div>
+  </div>
+
   <!-- MOBILE SLIDE-OUT MENU DRAWER -->
   <div class="drawer-overlay" id="drawerOverlay" hidden></div>
   <aside class="side-drawer" id="sideDrawer" aria-label="मोबाइल मेनू" hidden>
@@ -233,7 +248,15 @@
         <a id="shareWhatsapp" class="share-btn share-wa" target="_blank" rel="noopener">WhatsApp शेयर</a>
         <a id="shareFacebook" class="share-btn share-fb" target="_blank" rel="noopener">Facebook</a>
         <button type="button" id="copyArticleLink" class="share-btn share-copy">लिंक कॉपी करें</button>
+        <button type="button" id="printArticleBtn" class="share-btn share-print">🖨️ प्रिंट</button>
         <button type="button" id="backToFeedBtn" class="share-btn share-back">← सभी ख़बरें</button>
+      </div>
+
+      <div class="reader-tools" aria-label="पढ़ने की सुविधा">
+        <span class="reader-tools-label">अक्षर का आकार:</span>
+        <button type="button" class="reader-btn" id="fontDecBtn" title="अक्षर छोटा करें">A−</button>
+        <span id="fontSizeLabel" class="reader-size-val">100%</span>
+        <button type="button" class="reader-btn" id="fontIncBtn" title="अक्षर बड़ा करें">A+</button>
       </div>
 
       <div class="article-hero-img-wrap" id="articleViewImgWrap"></div>
@@ -662,6 +685,18 @@
     </div>
   </div>
 
+  <!-- FLOATING BACK TO TOP BUTTON -->
+  <button type="button" id="backToTopBtn" class="back-to-top-btn" hidden aria-label="ऊपर जाएँ">↑</button>
+
+  <!-- MOBILE BOTTOM APP BAR (one-hand easy navigation on phones) -->
+  <nav class="mobile-bottom-nav" aria-label="मोबाइल शॉर्टकट मेनू">
+    <button type="button" class="bnav-item" id="bnavHome"><span>🏠</span><small>होम</small></button>
+    <button type="button" class="bnav-item" id="bnavEpaper"><span>📰</span><small>ई-पेपर</small></button>
+    <button type="button" class="bnav-item" id="bnavSub"><span>🔔</span><small>अलर्ट</small></button>
+    <button type="button" class="bnav-item" id="bnavInstall"><span>📲</span><small>ऐप</small></button>
+    <button type="button" class="bnav-item bnav-post" id="bnavAdmin"><span>✍️</span><small>ख़बर डालें</small></button>
+  </nav>
+
   <!-- TOAST NOTIFICATION -->
   <div class="toast" id="toast" hidden role="status"></div>
 
@@ -670,6 +705,7 @@
   <script src="epaper.js?v=3"></script>
   <script src="notifications.js?v=2"></script>
   <script src="install-app.js?v=2"></script>
+  <script src="polish.js?v=1"></script>
   <script src="admin.js?v=3"></script>
 </body>
 </html>

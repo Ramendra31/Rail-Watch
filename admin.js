@@ -2,7 +2,9 @@
 (() => {
   const DEFAULT_LOCAL_PIN = "2016";
   let sessionPin = null;
-  let uploadedImageDataUrl = "";
+  const SLOT_COUNT = 3;
+  let slotDataUrls = ["", "", ""];
+  let pendingSlotTasks = [null, null, null];
 
   function $(id) {
     return document.getElementById(id);
@@ -74,9 +76,26 @@
     $("editArticleId").value = "";
     $("newsDate").value = new Date().toISOString().slice(0, 10);
     $("newsAuthor").value = "बृज मोहन निरंजन";
-    uploadedImageDataUrl = "";
-    $("imagePreviewWrap").hidden = true;
-    $("imagePreview").src = "";
+    slotDataUrls = ["", "", ""];
+    pendingSlotTasks = [null, null, null];
+    for (let i = 0; i < SLOT_COUNT; i++) {
+      const wrap = $(`imagePreviewWrap${i}`);
+      const img = $(`imagePreview${i}`);
+      const file = $(`newsImageFile${i}`);
+      const url = $(`newsImageUrl${i}`);
+      const cap = $(`newsImageCaption${i}`);
+      if (wrap) wrap.hidden = true;
+      if (img) img.src = "";
+      if (file) file.value = "";
+      if (url) url.value = "";
+      if (cap) cap.value = "";
+    }
+    const oldWrap = $("imagePreviewWrap");
+    if (oldWrap) oldWrap.hidden = true;
+    const oldFile = $("newsImageFile");
+    if (oldFile) oldFile.value = "";
+    const oldUrl = $("newsImageUrl");
+    if (oldUrl) oldUrl.value = "";
     $("saveNewsBtn").textContent = "🚀 ख़बर प्रकाशित करें";
     $("cancelEditBtn").hidden = true;
     hideStatus("newsFormStatus");
@@ -89,14 +108,14 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 960;
+          const maxW = 720;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
+          resolve(canvas.toDataURL("image/jpeg", 0.65));
         };
         img.onerror = reject;
         img.src = e.target.result;
@@ -104,6 +123,15 @@
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
+  }
+
+  async function safeParseJson(res) {
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return { ok: false, error: `सर्वर त्रुटि (${res.status}): कृपया थोड़ी देर बाद पुनः प्रयास करें।` };
+    }
   }
 
   function renderManageList() {
@@ -160,13 +188,37 @@
     $("newsBreaking").checked = Boolean(a.breaking);
     $("newsFeatured").checked = Boolean(a.featured);
 
-    uploadedImageDataUrl = a.image && a.image.startsWith("data:") ? a.image : "";
-    $("newsImageUrl").value = a.image && !a.image.startsWith("data:") ? a.image : "";
-    if (a.image) {
-      $("imagePreview").src = a.image;
-      $("imagePreviewWrap").hidden = false;
-    } else {
-      $("imagePreviewWrap").hidden = true;
+    slotDataUrls = ["", "", ""];
+    pendingSlotTasks = [null, null, null];
+    const imgs = window.RailWatch.getArticleImages
+      ? window.RailWatch.getArticleImages(a)
+      : a.image
+        ? [{ url: a.image, caption: "" }]
+        : [];
+    for (let i = 0; i < SLOT_COUNT; i++) {
+      const item = imgs[i];
+      const fileEl = $(`newsImageFile${i}`);
+      const urlEl = $(`newsImageUrl${i}`);
+      const capEl = $(`newsImageCaption${i}`);
+      const imgEl = $(`imagePreview${i}`);
+      const wrapEl = $(`imagePreviewWrap${i}`);
+      if (fileEl) fileEl.value = "";
+      if (item && item.url) {
+        if (item.url.startsWith("data:")) {
+          slotDataUrls[i] = item.url;
+          if (urlEl) urlEl.value = "";
+        } else {
+          slotDataUrls[i] = "";
+          if (urlEl) urlEl.value = item.url;
+        }
+        if (capEl) capEl.value = item.caption || "";
+        if (imgEl) imgEl.src = item.url;
+        if (wrapEl) wrapEl.hidden = false;
+      } else {
+        if (urlEl) urlEl.value = "";
+        if (capEl) capEl.value = "";
+        if (wrapEl) wrapEl.hidden = true;
+      }
     }
 
     $("saveNewsBtn").textContent = "💾 बदलाव सेव करें";
@@ -242,9 +294,37 @@
     hideStatus("newsFormStatus");
     const { state, saveLocalArticles, renderAll, showToast } = window.RailWatch;
 
+    const saveBtn = $("saveNewsBtn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "⏳ प्रकाशित हो रहा है...";
+    showStatus("newsFormStatus", "⏳ कृपया रुकें, ख़बर प्रकाशित हो रही है...");
+
+    // Wait if any photo is still being compressed from mobile gallery
+    const activeTasks = pendingSlotTasks.filter(Boolean);
+    if (activeTasks.length > 0) {
+      showStatus("newsFormStatus", "⏳ फोटो तैयार हो रही है, कृपया 1-2 सेकंड रुकें...");
+      await Promise.allSettled(activeTasks);
+    }
+
     const editId = $("editArticleId").value.trim();
-    const imageUrl = $("newsImageUrl").value.trim();
-    const finalImage = uploadedImageDataUrl || imageUrl || "";
+    const images = [];
+    for (let i = 0; i < SLOT_COUNT; i++) {
+      const urlEl = $(`newsImageUrl${i}`);
+      const capEl = $(`newsImageCaption${i}`);
+      const urlVal = urlEl ? urlEl.value.trim() : "";
+      const capVal = capEl ? capEl.value.trim() : "";
+      const finalUrl = slotDataUrls[i] || urlVal || "";
+      if (finalUrl) {
+        images.push({ url: finalUrl, caption: capVal });
+      }
+    }
+    // Fallback for single-slot cached markup
+    if (images.length === 0) {
+      const oldUrlEl = $("newsImageUrl");
+      const oldUrl = oldUrlEl ? oldUrlEl.value.trim() : "";
+      if (oldUrl) images.push({ url: oldUrl, caption: "" });
+    }
+    const finalImage = images[0]?.url || "";
 
     const payload = {
       id: editId || `rw-${Date.now()}`,
@@ -255,20 +335,23 @@
       summary: $("newsSummary").value.trim(),
       content: $("newsContent").value.trim(),
       image: finalImage,
+      images,
       breaking: $("newsBreaking").checked,
       featured: $("newsFeatured").checked,
     };
 
     if (!payload.title || !payload.content) {
       showStatus("newsFormStatus", "कृपया शीर्षक और पूरी ख़बर लिखें।", true);
+      saveBtn.disabled = false;
+      saveBtn.textContent = editId ? "💾 बदलाव सेव करें" : "🚀 ख़बर प्रकाशित करें";
       return;
     }
 
-    const saveBtn = $("saveNewsBtn");
-    saveBtn.disabled = true;
-
     try {
       if (state.isLiveBackend) {
+        if (!sessionPin) {
+          throw new Error("सत्र समाप्त हो गया है — कृपया लॉगआउट करके अपना ADMIN_PIN दोबारा डालें।");
+        }
         const res = await fetch("/api/news", {
           method: editId ? "PUT" : "POST",
           headers: {
@@ -277,9 +360,13 @@
           },
           body: JSON.stringify(payload),
         });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || "Failed to publish");
-        if (data.article) payload.id = data.article.id;
+        const data = await safeParseJson(res);
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `प्रकाशन असफल (${res.status})।`);
+        }
+        if (data.article) {
+          payload.id = data.article.id;
+        }
       }
 
       if (payload.featured) {
@@ -297,12 +384,23 @@
       renderAll();
       renderManageList();
       resetForm();
-      showStatus("newsFormStatus", "✅ ख़बर सफलतापूर्वक प्रकाशित हो गई!");
-      showToast("नई ख़बर प्रकाशित हो गई!");
+      showStatus("newsFormStatus", "✅ ख़बर सफलतापूर्वक प्रकाशित हो गई! अब यह वेबसाइट पर लाइव है।");
+      const statusEl = $("newsFormStatus");
+      if (statusEl && statusEl.scrollIntoView) {
+        statusEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      showToast("✅ नई ख़बर प्रकाशित हो गई!");
     } catch (err) {
-      showStatus("newsFormStatus", err.message || "ख़बर सेव करने में समस्या आई।", true);
+      showStatus("newsFormStatus", `❌ ${err.message || "ख़बर सेव करने में समस्या आई।"}`, true);
+      const statusEl = $("newsFormStatus");
+      if (statusEl && statusEl.scrollIntoView) {
+        statusEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     } finally {
       saveBtn.disabled = false;
+      saveBtn.textContent = $("editArticleId").value.trim()
+        ? "💾 बदलाव सेव करें"
+        : "🚀 ख़बर प्रकाशित करें";
     }
   }
 
@@ -420,35 +518,60 @@
     $("cancelEditBtn").addEventListener("click", resetForm);
     $("settingsForm").addEventListener("submit", handleSettingsSubmit);
 
-    $("newsImageFile").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        uploadedImageDataUrl = await compressImage(file);
-        $("imagePreview").src = uploadedImageDataUrl;
-        $("imagePreviewWrap").hidden = false;
-        $("newsImageUrl").value = "";
-      } catch {
-        window.RailWatch.showToast("फोटो लोड नहीं हो सकी।");
+    for (let i = 0; i < SLOT_COUNT; i++) {
+      const fileEl = $(`newsImageFile${i}`);
+      const urlEl = $(`newsImageUrl${i}`);
+      const imgEl = $(`imagePreview${i}`);
+      const wrapEl = $(`imagePreviewWrap${i}`);
+      if (fileEl) {
+        fileEl.addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const task = compressImage(file)
+            .then((dataUrl) => {
+              slotDataUrls[i] = dataUrl;
+              if (imgEl) imgEl.src = dataUrl;
+              if (wrapEl) wrapEl.hidden = false;
+              if (urlEl) urlEl.value = "";
+            })
+            .catch(() => {
+              window.RailWatch.showToast(`फोटो ${i + 1} लोड नहीं हो सकी।`);
+            })
+            .finally(() => {
+              pendingSlotTasks[i] = null;
+            });
+          pendingSlotTasks[i] = task;
+        });
       }
-    });
 
-    $("newsImageUrl").addEventListener("input", () => {
-      const url = $("newsImageUrl").value.trim();
-      if (url) {
-        uploadedImageDataUrl = "";
-        $("imagePreview").src = url;
-        $("imagePreviewWrap").hidden = false;
-      } else if (!uploadedImageDataUrl) {
-        $("imagePreviewWrap").hidden = true;
+      if (urlEl) {
+        urlEl.addEventListener("input", () => {
+          const url = urlEl.value.trim();
+          if (url) {
+            slotDataUrls[i] = "";
+            if (imgEl) imgEl.src = url;
+            if (wrapEl) wrapEl.hidden = false;
+          } else if (!slotDataUrls[i] && wrapEl) {
+            wrapEl.hidden = true;
+          }
+        });
       }
-    });
+    }
 
-    $("removeImageBtn").addEventListener("click", () => {
-      uploadedImageDataUrl = "";
-      $("newsImageFile").value = "";
-      $("newsImageUrl").value = "";
-      $("imagePreviewWrap").hidden = true;
+    document.querySelectorAll("[data-remove-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.removeSlot);
+        slotDataUrls[i] = "";
+        pendingSlotTasks[i] = null;
+        const fileEl = $(`newsImageFile${i}`);
+        const urlEl = $(`newsImageUrl${i}`);
+        const capEl = $(`newsImageCaption${i}`);
+        const wrapEl = $(`imagePreviewWrap${i}`);
+        if (fileEl) fileEl.value = "";
+        if (urlEl) urlEl.value = "";
+        if (capEl) capEl.value = "";
+        if (wrapEl) wrapEl.hidden = true;
+      });
     });
 
     $("exportBackupBtn").addEventListener("click", exportBackup);

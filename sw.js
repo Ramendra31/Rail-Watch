@@ -8,6 +8,9 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  // Always fetch live news & API fresh from network
+  // Never intercept POST/PUT/DELETE or /api/ requests — let the browser handle them directly
+  if (event.request.method !== "GET" || event.request.url.includes("/api/")) {
+    return;
+  }
   event.respondWith(fetch(event.request));
 });

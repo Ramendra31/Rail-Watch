@@ -14,6 +14,10 @@
     return document.getElementById(id);
   }
 
+  function photoImgHeight(img) {
+    return img && img.width ? img.height / img.width : 0.6;
+  }
+
   function loadImageSafe(src) {
     return new Promise((resolve) => {
       if (!src) return resolve(null);
@@ -149,11 +153,11 @@
     ctx.fillText(location.host || "rail-watch-orai.netlify.app", width - 28, yStart + 36);
   }
 
-  // Generate crisp branded PNG cutting for any article
+  // Generate crisp, LARGE-TEXT branded PNG cutting readable even on small phones & WhatsApp
   async function generateArticleCutting(article) {
     if (!article) return;
-    const width = 900;
-    const pad = 34;
+    const width = 960;
+    const pad = 36;
     const innerW = width - pad * 2;
     const dateLabel = window.RailWatch.formatDisplayDate(article.date);
 
@@ -182,37 +186,37 @@
     const measureCanvas = document.createElement("canvas");
     const mctx = measureCanvas.getContext("2d");
 
-    mctx.font = "900 38px 'Noto Serif Devanagari', serif";
+    mctx.font = "900 46px 'Noto Serif Devanagari', serif";
     const titleLines = wrapLines(mctx, article.title, innerW);
 
-    mctx.font = "800 22px 'Noto Sans Devanagari', sans-serif";
-    const summaryLines = article.summary ? wrapLines(mctx, article.summary, innerW - 22) : [];
+    mctx.font = "800 26px 'Noto Sans Devanagari', sans-serif";
+    const summaryLines = article.summary ? wrapLines(mctx, article.summary, innerW - 28) : [];
 
-    mctx.font = "400 23px 'Noto Sans Devanagari', sans-serif";
+    mctx.font = "500 29px 'Noto Sans Devanagari', sans-serif";
     const bodyLines = wrapLines(mctx, article.content || "", innerW).slice(0, 42);
 
     const headerH = 188;
-    const footerH = 58;
-    const catRowH = 54;
-    const titleH = titleLines.length * 52;
-    const metaH = 42;
-    const summaryH = summaryLines.length ? summaryLines.length * 34 + 26 : 0;
+    const footerH = 60;
+    const catRowH = 56;
+    const titleH = titleLines.length * 60;
+    const metaH = 50;
+    const summaryH = summaryLines.length ? summaryLines.length * 40 + 30 : 0;
 
     // Newspaper framed photo strip height (1, 2, or 3 photos side by side!)
     const hasCaptions = photoEntries.some((p) => p.caption);
-    const captionStripH = hasCaptions ? 46 : 0;
+    const captionStripH = hasCaptions ? 54 : 0;
     const stripPhotoH =
       photoEntries.length === 0
         ? 0
         : photoEntries.length === 1
-          ? Math.min(430, Math.round((photoEntries[0].img.height / photoEntries[0].img.width) * innerW))
-          : 235;
-    const photoStripTotalH = photoEntries.length ? stripPhotoH + captionStripH + 24 : 0;
+          ? Math.min(460, Math.round((photoImgHeight(photoEntries[0].img)) * innerW))
+          : 255;
+    const photoStripTotalH = photoEntries.length ? stripPhotoH + captionStripH + 28 : 0;
 
-    const bodyH = bodyLines.length * 37;
-    const totalH = headerH + catRowH + titleH + metaH + summaryH + photoStripTotalH + bodyH + 46 + footerH;
+    const bodyH = bodyLines.length * 46;
+    const totalH = headerH + catRowH + titleH + metaH + summaryH + photoStripTotalH + bodyH + 54 + footerH;
 
-    const SCALE = 2; // 2x Retina HD (1800px wide) so Hindi text stays razor-sharp on WhatsApp
+    const SCALE = 2; // 1920px wide HD PNG (matches WhatsApp HD ceiling for razor-sharp Hindi text)
     const canvas = document.createElement("canvas");
     canvas.width = width * SCALE;
     canvas.height = totalH * SCALE;
@@ -221,73 +225,73 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    // Crisp newspaper paper background
-    ctx.fillStyle = "#fffdf7";
+    // Pure crisp white background for maximum text contrast on WhatsApp
+    ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, width, totalH);
 
     // Subtle outer border
-    ctx.strokeStyle = "#d1d5db";
+    ctx.strokeStyle = "#111827";
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, width - 4, totalH - 4);
 
-    let y = drawCuttingMasthead(ctx, width, dateLabel, logoImg) + 28;
+    let y = drawCuttingMasthead(ctx, width, dateLabel, logoImg) + 30;
 
     // Category badge
     const catText = String(article.category || "ताज़ा ख़बर");
-    ctx.font = "800 18px 'Noto Sans Devanagari', sans-serif";
-    const badgeW = Math.max(110, ctx.measureText(catText).width + 28);
+    ctx.font = "800 20px 'Noto Sans Devanagari', sans-serif";
+    const badgeW = Math.max(120, ctx.measureText(catText).width + 30);
     ctx.fillStyle = "#dc141b";
     ctx.beginPath();
-    ctx.roundRect(pad, y, badgeW, 34, 5);
+    ctx.roundRect(pad, y, badgeW, 38, 5);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "left";
-    ctx.fillText(catText, pad + 14, y + 23);
+    ctx.fillText(catText, pad + 15, y + 26);
 
     if (article.breaking) {
       ctx.fillStyle = "#111827";
       ctx.beginPath();
-      ctx.roundRect(pad + badgeW + 10, y, 118, 34, 5);
+      ctx.roundRect(pad + badgeW + 10, y, 128, 38, 5);
       ctx.fill();
       ctx.fillStyle = "#ffdd1a";
-      ctx.fillText("BREAKING", pad + badgeW + 22, y + 23);
+      ctx.fillText("BREAKING", pad + badgeW + 22, y + 26);
     }
 
-    y += catRowH + 10;
+    y += catRowH + 12;
 
-    // Headline
-    ctx.fillStyle = "#141619";
-    ctx.font = "900 38px 'Noto Serif Devanagari', serif";
+    // Headline (large, bold, pure black for instant readability)
+    ctx.fillStyle = "#000000";
+    ctx.font = "900 46px 'Noto Serif Devanagari', serif";
     for (const line of titleLines) {
       ctx.fillText(line, pad, y);
-      y += 52;
+      y += 60;
     }
 
     // Byline
-    ctx.fillStyle = "#4b5563";
-    ctx.font = "600 18px 'Noto Sans Devanagari', sans-serif";
-    ctx.fillText(`✍️ ${article.author || "रेलवॉच ब्यूरो"}   •   📅 ${dateLabel}`, pad, y + 4);
+    ctx.fillStyle = "#1f2937";
+    ctx.font = "700 21px 'Noto Sans Devanagari', sans-serif";
+    ctx.fillText(`✍️ ${article.author || "रेलवॉच ब्यूरो"}   •   📅 ${dateLabel}`, pad, y + 6);
     ctx.strokeStyle = "#c8105c";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(pad, y + 20);
-    ctx.lineTo(width - pad, y + 20);
+    ctx.moveTo(pad, y + 24);
+    ctx.lineTo(width - pad, y + 24);
     ctx.stroke();
     y += metaH;
 
     // Yellow strapline summary bar (classic Hindi newspaper style!)
     if (summaryLines.length) {
-      const boxH = summaryLines.length * 34 + 14;
+      const boxH = summaryLines.length * 40 + 18;
       ctx.fillStyle = "#ffdd1a";
       ctx.fillRect(pad, y, innerW, boxH);
-      ctx.fillStyle = "#111827";
-      ctx.font = "800 22px 'Noto Sans Devanagari', sans-serif";
-      let sy = y + 30;
+      ctx.fillStyle = "#000000";
+      ctx.font = "800 26px 'Noto Sans Devanagari', sans-serif";
+      let sy = y + 36;
       for (const line of summaryLines) {
-        ctx.fillText(line, pad + 14, sy);
-        sy += 34;
+        ctx.fillText(line, pad + 16, sy);
+        sy += 40;
       }
-      y += boxH + 14;
+      y += boxH + 18;
     }
 
     // Framed newspaper photo strip (1, 2, or 3 photos side by side with captions!)
@@ -301,11 +305,9 @@
         const by = y;
         const boxTotalH = stripPhotoH + captionStripH;
 
-        // Crisp black box border
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(bx, by, boxW, boxTotalH);
 
-        // Cover-crop photo cleanly inside frame
         const iw = entry.img.width;
         const ih = entry.img.height;
         const targetRatio = boxW / stripPhotoH;
@@ -320,46 +322,44 @@
         }
         ctx.drawImage(entry.img, sx, sy, sw, sh, bx, by, boxW, stripPhotoH);
 
-        // Caption strip below photo
         if (hasCaptions) {
-          ctx.strokeStyle = "#111827";
+          ctx.strokeStyle = "#000000";
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(bx, by + stripPhotoH);
           ctx.lineTo(bx + boxW, by + stripPhotoH);
           ctx.stroke();
 
-          ctx.fillStyle = "#111827";
+          ctx.fillStyle = "#000000";
           ctx.font = count === 1
-            ? "700 18px 'Noto Sans Devanagari', sans-serif"
-            : "700 15px 'Noto Sans Devanagari', sans-serif";
+            ? "800 21px 'Noto Sans Devanagari', sans-serif"
+            : "800 18px 'Noto Sans Devanagari', sans-serif";
           ctx.textAlign = "center";
           ctx.fillText(
-            (entry.caption || "").slice(0, count === 1 ? 75 : 36),
+            (entry.caption || "").slice(0, count === 1 ? 62 : 30),
             bx + boxW / 2,
-            by + stripPhotoH + 29
+            by + stripPhotoH + 34
           );
           ctx.textAlign = "left";
         }
 
-        // Outer black frame
-        ctx.strokeStyle = "#111827";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 2.5;
         ctx.strokeRect(bx, by, boxW, boxTotalH);
       });
 
-      y += stripPhotoH + captionStripH + 24;
+      y += stripPhotoH + captionStripH + 28;
     }
 
-    // Body text
-    ctx.fillStyle = "#24282e";
-    ctx.font = "400 23px 'Noto Sans Devanagari', sans-serif";
+    // Body text (large, medium-bold, pure black for super clear reading on phones!)
+    ctx.fillStyle = "#000000";
+    ctx.font = "500 29px 'Noto Sans Devanagari', sans-serif";
     for (const line of bodyLines) {
       if (line === "") {
-        y += 18;
+        y += 22;
       } else {
         ctx.fillText(line, pad, y);
-        y += 37;
+        y += 46;
       }
     }
 

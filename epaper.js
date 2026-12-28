@@ -368,9 +368,35 @@
       }
     }
 
-    drawCuttingFooter(ctx, width, totalH - footerH);
+    // Trim canvas to the EXACT end of the text + snug bottom padding (mathematically ZERO blank space!)
+    const exactBottomPad = 18;
+    const exactTotalH = y + exactBottomPad + footerH;
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = width * SCALE;
+    outCanvas.height = Math.round(exactTotalH * SCALE);
+    const octx = outCanvas.getContext("2d");
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = "high";
+    octx.drawImage(
+      canvas,
+      0,
+      0,
+      width * SCALE,
+      Math.round((exactTotalH - footerH) * SCALE),
+      0,
+      0,
+      width * SCALE,
+      Math.round((exactTotalH - footerH) * SCALE)
+    );
+    octx.save();
+    octx.scale(SCALE, SCALE);
+    drawCuttingFooter(octx, width, exactTotalH - footerH);
+    octx.strokeStyle = "#111827";
+    octx.lineWidth = 4;
+    octx.strokeRect(2, 2, width - 4, exactTotalH - 4);
+    octx.restore();
 
-    currentCuttingDataUrl = canvas.toDataURL("image/png");
+    currentCuttingDataUrl = outCanvas.toDataURL("image/png");
     currentCuttingTitle = `rail-watch-${(article.date || "news").slice(0, 10)}.png`;
     openCuttingPreview(article.title);
   }

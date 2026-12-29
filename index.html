@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- TOP BREAKING NEWS BAR (like realmedianetwork.in) -->
@@ -244,6 +244,7 @@
       <div class="article-meta" id="articleViewMeta"></div>
 
       <div class="article-share-row">
+        <button type="button" id="articleVoiceBtn" class="share-btn share-voice">🔊 ख़बर सुनें</button>
         <button type="button" id="articleCuttingBtn" class="share-btn share-cut">✂️ न्यूज़ कटिंग (PNG)</button>
         <a id="shareWhatsapp" class="share-btn share-wa" target="_blank" rel="noopener">WhatsApp शेयर</a>
         <a id="shareFacebook" class="share-btn share-fb" target="_blank" rel="noopener">Facebook</a>
@@ -252,11 +253,20 @@
         <button type="button" id="backToFeedBtn" class="share-btn share-back">← सभी ख़बरें</button>
       </div>
 
-      <div class="reader-tools" aria-label="पढ़ने की सुविधा">
+      <div class="reader-tools" aria-label="पढ़ने और सुनने की सुविधा">
         <span class="reader-tools-label">अक्षर का आकार:</span>
         <button type="button" class="reader-btn" id="fontDecBtn" title="अक्षर छोटा करें">A−</button>
         <span id="fontSizeLabel" class="reader-size-val">100%</span>
         <button type="button" class="reader-btn" id="fontIncBtn" title="अक्षर बड़ा करें">A+</button>
+        <span class="voice-divider">|</span>
+        <button type="button" class="reader-btn voice-play-btn" id="voicePlayBtn">🔊 ख़बर सुनें</button>
+        <button type="button" class="reader-btn voice-stop-btn" id="voiceStopBtn" hidden>⏹️ बंद करें</button>
+        <select id="voiceSpeedSelect" class="voice-speed-select" aria-label="आवाज़ की गति">
+          <option value="0.85">धीमा (0.85×)</option>
+          <option value="0.95" selected>सामान्य</option>
+          <option value="1.15">तेज़ (1.15×)</option>
+        </select>
+        <span id="voiceStatusText" class="voice-status-text"></span>
       </div>
 
       <div class="article-hero-img-wrap" id="articleViewImgWrap"></div>
@@ -706,6 +716,7 @@
   <script src="notifications.js?v=2"></script>
   <script src="install-app.js?v=2"></script>
   <script src="polish.js?v=1"></script>
+  <script src="voice.js?v=1"></script>
   <script src="admin.js?v=3"></script>
 </body>
 </html>

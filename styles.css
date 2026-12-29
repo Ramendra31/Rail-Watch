@@ -2085,3 +2085,53 @@ textarea:focus-visible {
     border: none !important;
   }
 }
+
+/* ============ HINDI VOICE NEWS READER ============ */
+.share-voice {
+  background: #0f766e;
+  color: #fff;
+}
+
+.share-voice.is-playing,
+.voice-play-btn.is-playing {
+  background: #dc2626 !important;
+  color: #fff !important;
+  border-color: #b91c1c !important;
+}
+
+.reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.voice-divider {
+  color: #cbd5e1;
+  margin: 0 2px;
+}
+
+.voice-play-btn {
+  background: #0f766e;
+  color: #fff;
+  border-color: #0f766e;
+}
+
+.voice-stop-btn {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.voice-speed-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #fff;
+}
+
+.voice-status-text {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f766e;
+}

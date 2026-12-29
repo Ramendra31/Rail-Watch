@@ -33,6 +33,22 @@ export default async (req) => {
   const action = url.searchParams.get("action") || "";
 
   try {
+    // Public GET: serve uploaded video blob separately so articles list stays fast
+    if (req.method === "GET" && action === "video") {
+      const id = url.searchParams.get("id") || "";
+      if (!id) return new Response("Missing video id", { status: 400 });
+      const entry = await store.getWithMetadata(`video:${id}`, { type: "arrayBuffer" });
+      if (entry === null) return new Response("Video not found", { status: 404 });
+      const contentType = entry.metadata?.contentType || "video/mp4";
+      return new Response(entry.data, {
+        status: 200,
+        headers: {
+          "Content-Type": contentType,
+          "Cache-Control": "public, max-age=86400",
+        },
+      });
+    }
+
     // Public GET: fetch all published articles & optional ticker/ad settings
     if (req.method === "GET") {
       if (action === "ping") {
@@ -91,6 +107,25 @@ export default async (req) => {
       const filtered = subs.filter((s) => s.id !== id);
       await store.setJSON(SUBSCRIBERS_KEY, filtered);
       return json({ ok: true, deletedId: id });
+    }
+
+    // Admin POST: upload a short video clip (<= 3.5 MB) to separate blob key
+    if (req.method === "POST" && action === "upload-video") {
+      const body = await req.json();
+      const dataUrl = String(body?.dataUrl || "");
+      const match = dataUrl.match(/^data:(video\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (!match) {
+        return json({ ok: false, error: "अमान्य वीडियो फ़ाइल। कृपया MP4/WebM वीडियो चुनें।" }, 400);
+      }
+      const contentType = match[1];
+      const base64 = match[2];
+      const binary = Buffer.from(base64, "base64");
+      if (binary.byteLength > 3.8 * 1024 * 1024) {
+        return json({ ok: false, error: "वीडियो बहुत बड़ा है (अधिकतम ~3.5 MB)। कृपया छोटा क्लिप चुनें या YouTube लिंक पेस्ट करें।" }, 413);
+      }
+      const videoId = `v-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      await store.set(`video:${videoId}`, binary, { metadata: { contentType } });
+      return json({ ok: true, videoId, videoUrl: `/api/news?action=video&id=${videoId}` }, 201);
     }
 
     if (action === "verify") {

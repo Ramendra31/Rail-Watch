@@ -2279,3 +2279,76 @@ textarea:focus-visible {
   background: #000;
   margin-top: 4px;
 }
+
+/* ============ HOME TAB QUICK POST & PHOTO BAR ============ */
+.home-quick-bar {
+  background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid var(--brand-magenta);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.home-quick-title {
+  font-size: 0.84rem;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.home-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .home-quick-actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.quick-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 44px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.quick-post {
+  background: var(--brand-magenta);
+}
+
+.quick-post:hover {
+  background: var(--brand-magenta-dark);
+}
+
+.quick-photo {
+  background: #0f766e;
+}
+
+.quick-photo:hover {
+  background: #115e59;
+}
+
+.quick-edit {
+  background: #1f2937;
+}
+
+.quick-edit:hover {
+  background: #111827;
+}
+
+@media print {
+  .home-quick-bar {
+    display: none !important;
+  }
+}

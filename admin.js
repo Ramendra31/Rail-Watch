@@ -747,6 +747,44 @@
       });
     }
 
+    // Home Tab 1-tap quick buttons (great from Home Screen App!)
+    const quickPostBtn = $("homeQuickPostBtn");
+    if (quickPostBtn) {
+      quickPostBtn.addEventListener("click", () => {
+        openModal();
+        if (sessionPin) {
+          resetForm();
+          switchTab("postTab");
+        }
+      });
+    }
+
+    const quickPhotoBtn = $("homeQuickPhotoBtn");
+    if (quickPhotoBtn) {
+      quickPhotoBtn.addEventListener("click", () => {
+        openModal();
+        if (sessionPin) {
+          resetForm();
+          switchTab("postTab");
+          const p0 = $("newsImageFile0");
+          if (p0) {
+            p0.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => p0.click(), 200);
+          }
+        }
+      });
+    }
+
+    const quickManageBtn = $("homeQuickManageBtn");
+    if (quickManageBtn) {
+      quickManageBtn.addEventListener("click", () => {
+        openModal();
+        if (sessionPin) {
+          switchTab("manageTab");
+        }
+      });
+    }
+
     $("exportBackupBtn").addEventListener("click", exportBackup);
     $("importBackupInput").addEventListener("change", importBackup);
   });

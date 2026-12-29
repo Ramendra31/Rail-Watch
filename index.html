@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- TOP BREAKING NEWS BAR (like realmedianetwork.in) -->
@@ -283,6 +283,16 @@
     <!-- HOME / FEED VIEW -->
     <div class="content-grid" id="feedView">
       <section class="primary-column" aria-label="मुख्य समाचार">
+        <!-- HOME TAB QUICK POST & PHOTO BAR (1-tap for reporter on phone/home screen app!) -->
+        <div class="home-quick-bar" aria-label="त्वरित समाचार व फोटो जोड़ें">
+          <div class="home-quick-title">✍️ <strong>रिपोर्टर शॉर्टकट</strong> — होम पेज से सीधे ख़बर व फोटो जोड़ें:</div>
+          <div class="home-quick-actions">
+            <button type="button" class="quick-btn quick-post" id="homeQuickPostBtn">＋ नई ख़बर लिखें</button>
+            <button type="button" class="quick-btn quick-photo" id="homeQuickPhotoBtn">📷 फोटो के साथ ख़बर डालें</button>
+            <button type="button" class="quick-btn quick-edit" id="homeQuickManageBtn">✏️ फोटो / ख़बर बदलें</button>
+          </div>
+        </div>
+
         <!-- Lead / Featured Story Card (matches screenshot aesthetic) -->
         <div id="featuredStoryContainer"></div>
 
@@ -744,6 +754,6 @@
   <script src="install-app.js?v=2"></script>
   <script src="polish.js?v=1"></script>
   <script src="voice.js?v=3"></script>
-  <script src="admin.js?v=6"></script>
+  <script src="admin.js?v=7"></script>
 </body>
 </html>

@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- TOP BREAKING NEWS BAR (like realmedianetwork.in) -->
@@ -452,7 +452,9 @@
               <div class="photo-slots-grid" id="photoSlotsGrid">
                 <div class="admin-photo-slot" data-slot="0">
                   <div class="slot-title">फोटो 1 (मुख्य)</div>
-                  <input type="file" id="newsImageFile0" accept="image/*" />
+                  <label class="upload-pick-btn" for="newsImageFile0">📷 गैलरी / कैमरा से फोटो चुनें</label>
+                  <input class="visually-hidden-file" type="file" id="newsImageFile0" accept="image/jpeg,image/png,image/webp,image/*" />
+                  <div class="slot-status" id="imageStatus0" hidden></div>
                   <input type="url" id="newsImageUrl0" placeholder="या फोटो लिंक (https://...)" />
                   <input type="text" id="newsImageCaption0" placeholder="फोटो 1 का कैप्शन (जैसे: बेतवा नदी किनारे मशीन)" />
                   <div class="image-preview-wrap" id="imagePreviewWrap0" hidden>
@@ -462,7 +464,9 @@
                 </div>
                 <div class="admin-photo-slot" data-slot="1">
                   <div class="slot-title">फोटो 2 (वैकल्पिक)</div>
-                  <input type="file" id="newsImageFile1" accept="image/*" />
+                  <label class="upload-pick-btn" for="newsImageFile1">📷 फोटो 2 चुनें</label>
+                  <input class="visually-hidden-file" type="file" id="newsImageFile1" accept="image/jpeg,image/png,image/webp,image/*" />
+                  <div class="slot-status" id="imageStatus1" hidden></div>
                   <input type="url" id="newsImageUrl1" placeholder="या फोटो लिंक (https://...)" />
                   <input type="text" id="newsImageCaption1" placeholder="फोटो 2 का कैप्शन" />
                   <div class="image-preview-wrap" id="imagePreviewWrap1" hidden>
@@ -472,7 +476,9 @@
                 </div>
                 <div class="admin-photo-slot" data-slot="2">
                   <div class="slot-title">फोटो 3 (वैकल्पिक)</div>
-                  <input type="file" id="newsImageFile2" accept="image/*" />
+                  <label class="upload-pick-btn" for="newsImageFile2">📷 फोटो 3 चुनें</label>
+                  <input class="visually-hidden-file" type="file" id="newsImageFile2" accept="image/jpeg,image/png,image/webp,image/*" />
+                  <div class="slot-status" id="imageStatus2" hidden></div>
                   <input type="url" id="newsImageUrl2" placeholder="या फोटो लिंक (https://...)" />
                   <input type="text" id="newsImageCaption2" placeholder="फोटो 3 का कैप्शन" />
                   <div class="image-preview-wrap" id="imagePreviewWrap2" hidden>
@@ -485,9 +491,18 @@
             </div>
 
             <div class="form-group">
-              <label for="newsVideoUrl">🎬 वीडियो लिंक (वैकल्पिक — YouTube या MP4 लिंक)</label>
-              <input type="url" id="newsVideoUrl" placeholder="उदाहरण: https://youtu.be/... या https://.../video.mp4" />
-              <small class="photo-hint">💡 वीडियो जोड़ने पर पाठक उसे चलाकर साथ में <strong>छपी हुई ख़बर की हिंदी आवाज़</strong> सुन सकते हैं! (YouTube पर वीडियो अपलोड कर उसका लिंक पेस्ट करना सबसे तेज़ और मुफ्त तरीका है।)</small>
+              <label>🎬 वीडियो जोड़ें (सीधे एल्बम से या YouTube / MP4 लिंक)</label>
+              <div class="admin-photo-slot">
+                <label class="upload-pick-btn upload-video-btn" for="newsVideoFile">🎬 गैलरी / एल्बम से वीडियो चुनें (≤ 3.5 MB)</label>
+                <input class="visually-hidden-file" type="file" id="newsVideoFile" accept="video/mp4,video/webm,video/quicktime,video/*" />
+                <div class="slot-status" id="videoUploadStatus" hidden></div>
+                <div id="adminVideoPreviewWrap" hidden>
+                  <video id="adminVideoPreview" class="admin-video-preview" controls playsinline></video>
+                  <button type="button" class="btn-secondary btn-sm" id="removeVideoBtn" style="margin-top:6px;">वीडियो हटाएँ</button>
+                </div>
+                <input type="url" id="newsVideoUrl" placeholder="या YouTube / MP4 लिंक पेस्ट करें (https://...)" />
+              </div>
+              <small class="photo-hint">💡 जब भी कोई पाठक वीडियो चलाएगा, <strong>छपी हुई ख़बर की हिंदी आवाज़ अपने आप साथ में सुनाई देगी!</strong> (बड़े वीडियो के लिए YouTube पर अपलोड कर लिंक पेस्ट करें।)</small>
             </div>
 
             <div class="checkbox-row">
@@ -723,12 +738,12 @@
   <div class="toast" id="toast" hidden role="status"></div>
 
   <script src="sample-news.js?v=2"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
   <script src="epaper.js?v=6"></script>
   <script src="notifications.js?v=2"></script>
   <script src="install-app.js?v=2"></script>
   <script src="polish.js?v=1"></script>
-  <script src="voice.js?v=2"></script>
-  <script src="admin.js?v=5"></script>
+  <script src="voice.js?v=3"></script>
+  <script src="admin.js?v=6"></script>
 </body>
 </html>

@@ -173,6 +173,40 @@
     speakNextChunk();
   }
 
+  function startFromBeginning() {
+    if (!hasSpeech()) return;
+    if (isSpeaking && isPaused) {
+      isPaused = false;
+      window.speechSynthesis.resume();
+      updateVoiceUI();
+      return;
+    }
+    if (!isSpeaking) {
+      toggleVoice();
+    }
+  }
+
+  function pauseIfSpeaking() {
+    if (!hasSpeech()) return;
+    if (isSpeaking && !isPaused) {
+      isPaused = true;
+      try {
+        window.speechSynthesis.pause();
+      } catch {
+        // ignore
+      }
+      updateVoiceUI();
+    }
+  }
+
+  window.RailWatchVoice = {
+    start: startFromBeginning,
+    pause: pauseIfSpeaking,
+    stop: stopVoice,
+    toggle: toggleVoice,
+    isSpeaking: () => isSpeaking && !isPaused,
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
     if (hasSpeech()) {
       // Pre-load voices on Chrome/Edge

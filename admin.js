@@ -5,6 +5,8 @@
   const SLOT_COUNT = 3;
   let slotDataUrls = ["", "", ""];
   let pendingSlotTasks = [null, null, null];
+  let uploadedVideoDataUrl = "";
+  let uploadedVideoRemoteUrl = "";
 
   function $(id) {
     return document.getElementById(id);
@@ -89,11 +91,16 @@
       const file = $(`newsImageFile${i}`);
       const url = $(`newsImageUrl${i}`);
       const cap = $(`newsImageCaption${i}`);
+      const st = $(`imageStatus${i}`);
       if (wrap) wrap.hidden = true;
       if (img) img.src = "";
       if (file) file.value = "";
       if (url) url.value = "";
       if (cap) cap.value = "";
+      if (st) {
+        st.hidden = true;
+        st.textContent = "";
+      }
     }
     const oldWrap = $("imagePreviewWrap");
     if (oldWrap) oldWrap.hidden = true;
@@ -101,33 +108,51 @@
     if (oldFile) oldFile.value = "";
     const oldUrl = $("newsImageUrl");
     if (oldUrl) oldUrl.value = "";
+    uploadedVideoDataUrl = "";
+    uploadedVideoRemoteUrl = "";
     const vidEl = $("newsVideoUrl");
     if (vidEl) vidEl.value = "";
+    const vidFile = $("newsVideoFile");
+    if (vidFile) vidFile.value = "";
+    const vidWrap = $("adminVideoPreviewWrap");
+    if (vidWrap) vidWrap.hidden = true;
+    const vidPrev = $("adminVideoPreview");
+    if (vidPrev) vidPrev.removeAttribute("src");
+    const vidSt = $("videoUploadStatus");
+    if (vidSt) {
+      vidSt.hidden = true;
+      vidSt.textContent = "";
+    }
     $("saveNewsBtn").textContent = "🚀 ख़बर प्रकाशित करें";
     $("cancelEditBtn").hidden = true;
     hideStatus("newsFormStatus");
   }
 
-  // Compress uploaded photo on client so it uploads cleanly & fast from mobile
+  // Compress uploaded photo on client (with clean fallback if browser can't canvas-decode)
   function compressImage(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {
+        const rawDataUrl = e.target.result;
         const img = new Image();
         img.onload = () => {
-          const maxW = 900;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
+          try {
+            const maxW = 900;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          } catch {
+            resolve(rawDataUrl);
+          }
         };
-        img.onerror = reject;
-        img.src = e.target.result;
+        img.onerror = () => resolve(rawDataUrl);
+        img.src = rawDataUrl;
       };
       reader.onerror = reject;
       reader.readAsDataURL(file);
@@ -348,6 +373,38 @@
     }
     const finalImage = images[0]?.url || "";
 
+    // If reporter picked a short video from album on live server, upload it separately first
+    let finalVideoUrl = uploadedVideoRemoteUrl || ($("newsVideoUrl") ? $("newsVideoUrl").value.trim() : "");
+    if (uploadedVideoDataUrl && !uploadedVideoRemoteUrl) {
+      if (state.isLiveBackend) {
+        showStatus("newsFormStatus", "⏳ वीडियो अपलोड हो रहा है, कृपया प्रतीक्षा करें...");
+        try {
+          const vRes = await fetch("/api/news?action=upload-video", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-pin": sessionPin,
+            },
+            body: JSON.stringify({ dataUrl: uploadedVideoDataUrl }),
+          });
+          const vData = await safeParseJson(vRes);
+          if (!vRes.ok || !vData.ok) {
+            throw new Error(vData.error || "वीडियो अपलोड असफल रहा।");
+          }
+          finalVideoUrl = vData.videoUrl;
+          uploadedVideoRemoteUrl = vData.videoUrl;
+        } catch (err) {
+          showStatus("newsFormStatus", `❌ ${err.message}`, true);
+          saveBtn.disabled = false;
+          saveBtn.textContent = editId ? "💾 बदलाव सेव करें" : "🚀 ख़बर प्रकाशित करें";
+          return;
+        }
+      } else {
+        // Local offline mode fallback
+        finalVideoUrl = uploadedVideoDataUrl;
+      }
+    }
+
     const payload = {
       id: editId || `rw-${Date.now()}`,
       title: $("newsTitle").value.trim(),
@@ -358,7 +415,7 @@
       content: $("newsContent").value.trim(),
       image: finalImage,
       images,
-      videoUrl: $("newsVideoUrl") ? $("newsVideoUrl").value.trim() : "",
+      videoUrl: finalVideoUrl,
       breaking: $("newsBreaking").checked,
       featured: $("newsFeatured").checked,
     };
@@ -564,14 +621,28 @@
         fileEl.addEventListener("change", (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
+          const stEl = $(`imageStatus${i}`);
+          if (stEl) {
+            stEl.hidden = false;
+            stEl.className = "slot-status is-loading";
+            stEl.textContent = `⏳ फोटो ${i + 1} लोड हो रही है...`;
+          }
           const task = compressImage(file)
             .then((dataUrl) => {
               slotDataUrls[i] = dataUrl;
               if (imgEl) imgEl.src = dataUrl;
               if (wrapEl) wrapEl.hidden = false;
               if (urlEl) urlEl.value = "";
+              if (stEl) {
+                stEl.className = "slot-status is-ok";
+                stEl.textContent = `✅ फोटो ${i + 1} जुड़ गई!`;
+              }
             })
             .catch(() => {
+              if (stEl) {
+                stEl.className = "slot-status is-err";
+                stEl.textContent = `❌ फोटो ${i + 1} लोड नहीं हो सकी।`;
+              }
               window.RailWatch.showToast(`फोटो ${i + 1} लोड नहीं हो सकी।`);
             })
             .finally(() => {
@@ -604,12 +675,77 @@
         const urlEl = $(`newsImageUrl${i}`);
         const capEl = $(`newsImageCaption${i}`);
         const wrapEl = $(`imagePreviewWrap${i}`);
+        const stEl = $(`imageStatus${i}`);
         if (fileEl) fileEl.value = "";
         if (urlEl) urlEl.value = "";
         if (capEl) capEl.value = "";
         if (wrapEl) wrapEl.hidden = true;
+        if (stEl) {
+          stEl.hidden = true;
+          stEl.textContent = "";
+        }
       });
     });
+
+    // Direct video pick from phone album (<= 3.5 MB)
+    const videoFileEl = $("newsVideoFile");
+    if (videoFileEl) {
+      videoFileEl.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const stEl = $("videoUploadStatus");
+        const sizeMb = file.size / (1024 * 1024);
+        if (sizeMb > 3.5) {
+          uploadedVideoDataUrl = "";
+          uploadedVideoRemoteUrl = "";
+          videoFileEl.value = "";
+          if (stEl) {
+            stEl.hidden = false;
+            stEl.className = "slot-status is-err";
+            stEl.textContent = `⚠️ यह वीडियो ${sizeMb.toFixed(1)} MB का है। सीधे अपलोड के लिए 3.5 MB से छोटा क्लिप चुनें (या YouTube पर डालकर लिंक पेस्ट करें)।`;
+          }
+          return;
+        }
+        if (stEl) {
+          stEl.hidden = false;
+          stEl.className = "slot-status is-loading";
+          stEl.textContent = "⏳ वीडियो तैयार हो रहा है...";
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedVideoDataUrl = ev.target.result;
+          uploadedVideoRemoteUrl = "";
+          const prev = $("adminVideoPreview");
+          const wrap = $("adminVideoPreviewWrap");
+          if (prev) prev.src = uploadedVideoDataUrl;
+          if (wrap) wrap.hidden = false;
+          if ($("newsVideoUrl")) $("newsVideoUrl").value = "";
+          if (stEl) {
+            stEl.className = "slot-status is-ok";
+            stEl.textContent = `✅ वीडियो तैयार है (${sizeMb.toFixed(1)} MB) — अब ख़बर प्रकाशित करें!`;
+          }
+        };
+        reader.onerror = () => {
+          if (stEl) {
+            stEl.className = "slot-status is-err";
+            stEl.textContent = "❌ वीडियो लोड नहीं हो सका।";
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    const removeVidBtn = $("removeVideoBtn");
+    if (removeVidBtn) {
+      removeVidBtn.addEventListener("click", () => {
+        uploadedVideoDataUrl = "";
+        uploadedVideoRemoteUrl = "";
+        if ($("newsVideoFile")) $("newsVideoFile").value = "";
+        if ($("newsVideoUrl")) $("newsVideoUrl").value = "";
+        if ($("adminVideoPreview")) $("adminVideoPreview").removeAttribute("src");
+        if ($("adminVideoPreviewWrap")) $("adminVideoPreviewWrap").hidden = true;
+        if ($("videoUploadStatus")) $("videoUploadStatus").hidden = true;
+      });
+    }
 
     $("exportBackupBtn").addEventListener("click", exportBackup);
     $("importBackupInput").addEventListener("change", importBackup);

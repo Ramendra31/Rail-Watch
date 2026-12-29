@@ -394,23 +394,40 @@
       wrap.innerHTML = `
         <div class="article-video-box">
           <div class="video-voice-bar">
-            <strong>🎬 न्यूज़ वीडियो</strong>
+            <label class="video-sync-toggle">
+              <input type="checkbox" id="autoVoiceWithVideoChk" checked />
+              <span>🔊 वीडियो चलते समय ख़बर की आवाज़ अपने आप सुनाएँ</span>
+            </label>
             <button type="button" class="share-btn share-voice" id="playVideoWithVoiceBtn">🎬 + 🔊 आवाज़ के साथ चलाएँ</button>
           </div>
           <video id="articleHtmlVideo" class="article-html-video" src="${escapeHtml(videoUrl)}" controls playsinline></video>
         </div>
       `;
+      const vid = document.getElementById("articleHtmlVideo");
+      const autoChk = document.getElementById("autoVoiceWithVideoChk");
       const btn = document.getElementById("playVideoWithVoiceBtn");
-      if (btn) {
-        btn.addEventListener("click", () => {
-          const vid = document.getElementById("articleHtmlVideo");
-          if (vid) {
+
+      if (vid) {
+        vid.addEventListener("play", () => {
+          if (autoChk && autoChk.checked && window.RailWatchVoice) {
             vid.muted = true;
-            vid.currentTime = 0;
-            vid.play().catch(() => {});
+            window.RailWatchVoice.start();
           }
-          const voiceBtn = document.getElementById("articleVoiceBtn");
-          if (voiceBtn) voiceBtn.click();
+        });
+        vid.addEventListener("pause", () => {
+          if (window.RailWatchVoice) window.RailWatchVoice.pause();
+        });
+        vid.addEventListener("ended", () => {
+          if (window.RailWatchVoice) window.RailWatchVoice.stop();
+        });
+      }
+      if (btn && vid) {
+        btn.addEventListener("click", () => {
+          if (autoChk) autoChk.checked = true;
+          vid.muted = true;
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
+          if (window.RailWatchVoice) window.RailWatchVoice.start();
         });
       }
       return;

@@ -130,6 +130,7 @@ export default async (req) => {
         content: String(article.content).trim(),
         image: firstImage,
         images: normalizedImages,
+        videoUrl: String(article.videoUrl || "").trim(),
         date: article.date || new Date().toISOString().slice(0, 10),
         breaking: Boolean(article.breaking),
         featured: Boolean(article.featured),

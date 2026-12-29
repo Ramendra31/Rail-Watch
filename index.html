@@ -42,7 +42,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- TOP BREAKING NEWS BAR (like realmedianetwork.in) -->
@@ -269,6 +269,7 @@
         <span id="voiceStatusText" class="voice-status-text"></span>
       </div>
 
+      <div class="article-video-wrap" id="articleVideoWrap" hidden></div>
       <div class="article-hero-img-wrap" id="articleViewImgWrap"></div>
       <p class="article-summary-lead" id="articleViewSummary"></p>
       <div class="article-body" id="articleViewBody"></div>
@@ -481,6 +482,12 @@
                 </div>
               </div>
               <small class="photo-hint">💡 फ़ोन से फोटो चुनते ही 1 सेकंड में नीचे छोटी प्रीव्यू फोटो दिखेगी — 1, 2 या 3 फोटो साथ में जोड़ने पर अख़बार की तरह बॉर्डर और कैप्शन के साथ दिखेंगी!</small>
+            </div>
+
+            <div class="form-group">
+              <label for="newsVideoUrl">🎬 वीडियो लिंक (वैकल्पिक — YouTube या MP4 लिंक)</label>
+              <input type="url" id="newsVideoUrl" placeholder="उदाहरण: https://youtu.be/... या https://.../video.mp4" />
+              <small class="photo-hint">💡 वीडियो जोड़ने पर पाठक उसे चलाकर साथ में <strong>छपी हुई ख़बर की हिंदी आवाज़</strong> सुन सकते हैं! (YouTube पर वीडियो अपलोड कर उसका लिंक पेस्ट करना सबसे तेज़ और मुफ्त तरीका है।)</small>
             </div>
 
             <div class="checkbox-row">
@@ -716,12 +723,12 @@
   <div class="toast" id="toast" hidden role="status"></div>
 
   <script src="sample-news.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
   <script src="epaper.js?v=6"></script>
   <script src="notifications.js?v=2"></script>
   <script src="install-app.js?v=2"></script>
   <script src="polish.js?v=1"></script>
-  <script src="voice.js?v=1"></script>
-  <script src="admin.js?v=4"></script>
+  <script src="voice.js?v=2"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

@@ -101,6 +101,8 @@
     if (oldFile) oldFile.value = "";
     const oldUrl = $("newsImageUrl");
     if (oldUrl) oldUrl.value = "";
+    const vidEl = $("newsVideoUrl");
+    if (vidEl) vidEl.value = "";
     $("saveNewsBtn").textContent = "🚀 ख़बर प्रकाशित करें";
     $("cancelEditBtn").hidden = true;
     hideStatus("newsFormStatus");
@@ -205,6 +207,8 @@
     $("newsContent").value = a.content || "";
     $("newsBreaking").checked = Boolean(a.breaking);
     $("newsFeatured").checked = Boolean(a.featured);
+    const vidEl = $("newsVideoUrl");
+    if (vidEl) vidEl.value = a.videoUrl || "";
 
     slotDataUrls = ["", "", ""];
     pendingSlotTasks = [null, null, null];
@@ -354,6 +358,7 @@
       content: $("newsContent").value.trim(),
       image: finalImage,
       images,
+      videoUrl: $("newsVideoUrl") ? $("newsVideoUrl").value.trim() : "",
       breaking: $("newsBreaking").checked,
       featured: $("newsFeatured").checked,
     };

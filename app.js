@@ -56,9 +56,43 @@
     }, 2800);
   }
 
-  function mediaMarkup(article) {
+  function getArticleImages(article) {
+    if (Array.isArray(article.images) && article.images.length > 0) {
+      return article.images.filter((img) => img && img.url);
+    }
     if (article.image) {
-      return `<img src="${escapeHtml(article.image)}" alt="${escapeHtml(article.title)}" loading="lazy" />`;
+      return [{ url: article.image, caption: "" }];
+    }
+    return [];
+  }
+
+  function photoStripMarkup(article) {
+    const imgs = getArticleImages(article);
+    if (imgs.length === 0) return "";
+    if (imgs.length === 1 && !imgs[0].caption) {
+      return `<img src="${escapeHtml(imgs[0].url)}" alt="${escapeHtml(article.title)}" loading="lazy" />`;
+    }
+    return `
+      <div class="photo-strip photo-strip-count-${Math.min(3, imgs.length)}">
+        ${imgs
+          .slice(0, 3)
+          .map(
+            (img) => `
+          <figure class="photo-strip-item">
+            <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.caption || article.title)}" loading="lazy" />
+            ${img.caption ? `<figcaption class="photo-strip-caption">${escapeHtml(img.caption)}</figcaption>` : ""}
+          </figure>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function mediaMarkup(article) {
+    const imgs = getArticleImages(article);
+    if (imgs.length > 0) {
+      return `<img src="${escapeHtml(imgs[0].url)}" alt="${escapeHtml(article.title)}" loading="lazy" />`;
     }
     return `
       <div class="news-placeholder">
@@ -314,6 +348,117 @@
     });
   }
 
+  function extractYouTubeId(url) {
+    if (!url) return null;
+    const m = String(url).match(
+      /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    );
+    return m ? m[1] : null;
+  }
+
+  function renderArticleVideo(article) {
+    const wrap = document.getElementById("articleVideoWrap");
+    if (!wrap) return;
+    const videoUrl = String(article.videoUrl || "").trim();
+    const ytId = extractYouTubeId(videoUrl);
+
+    if (ytId) {
+      wrap.hidden = false;
+      wrap.innerHTML = `
+        <div class="article-video-box">
+          <div class="video-voice-bar">
+            <strong>🎬 न्यूज़ वीडियो</strong>
+            <button type="button" class="share-btn share-voice" id="playVideoWithVoiceBtn">🎬 + 🔊 आवाज़ के साथ चलाएँ</button>
+          </div>
+          <div class="video-player-frame">
+            <iframe id="articleYtFrame" src="https://www.youtube.com/embed/${escapeHtml(ytId)}?rel=0" title="Rail Watch Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+      `;
+      const btn = document.getElementById("playVideoWithVoiceBtn");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const frame = document.getElementById("articleYtFrame");
+          if (frame) {
+            frame.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&mute=1&rel=0`;
+          }
+          const voiceBtn = document.getElementById("articleVoiceBtn");
+          if (voiceBtn) voiceBtn.click();
+        });
+      }
+      return;
+    }
+
+    if (videoUrl) {
+      wrap.hidden = false;
+      wrap.innerHTML = `
+        <div class="article-video-box">
+          <div class="video-voice-bar">
+            <strong>🎬 न्यूज़ वीडियो</strong>
+            <button type="button" class="share-btn share-voice" id="playVideoWithVoiceBtn">🎬 + 🔊 आवाज़ के साथ चलाएँ</button>
+          </div>
+          <video id="articleHtmlVideo" class="article-html-video" src="${escapeHtml(videoUrl)}" controls playsinline></video>
+        </div>
+      `;
+      const btn = document.getElementById("playVideoWithVoiceBtn");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const vid = document.getElementById("articleHtmlVideo");
+          if (vid) {
+            vid.muted = true;
+            vid.currentTime = 0;
+            vid.play().catch(() => {});
+          }
+          const voiceBtn = document.getElementById("articleVoiceBtn");
+          if (voiceBtn) voiceBtn.click();
+        });
+      }
+      return;
+    }
+
+    // Even without a saved URL, let reporter play a local phone video with printed news voice!
+    wrap.hidden = false;
+    wrap.innerHTML = `
+      <div class="article-video-local-bar">
+        <label class="video-local-label">
+          🎬 फ़ोन से वीडियो चुनकर ख़बर की आवाज़ के साथ चलाएँ
+          <input type="file" id="localVideoVoiceInput" accept="video/*" hidden />
+        </label>
+        <div id="localVideoPlayerHost" hidden></div>
+      </div>
+    `;
+    const localInput = document.getElementById("localVideoVoiceInput");
+    if (localInput) {
+      localInput.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const blobUrl = URL.createObjectURL(file);
+        const host = document.getElementById("localVideoPlayerHost");
+        host.hidden = false;
+        host.innerHTML = `
+          <div class="video-voice-bar" style="margin-top:8px;">
+            <strong>🎬 स्थानीय वीडियो + आवाज़</strong>
+            <button type="button" class="share-btn share-voice" id="playLocalWithVoiceBtn">🎬 + 🔊 आवाज़ के साथ चलाएँ</button>
+          </div>
+          <video id="localHtmlVideo" class="article-html-video" src="${blobUrl}" controls playsinline></video>
+        `;
+        const pBtn = document.getElementById("playLocalWithVoiceBtn");
+        if (pBtn) {
+          pBtn.addEventListener("click", () => {
+            const vid = document.getElementById("localHtmlVideo");
+            if (vid) {
+              vid.muted = true;
+              vid.currentTime = 0;
+              vid.play().catch(() => {});
+            }
+            const voiceBtn = document.getElementById("articleVoiceBtn");
+            if (voiceBtn) voiceBtn.click();
+          });
+        }
+      });
+    }
+  }
+
   function openArticle(id) {
     const article = state.articles.find((a) => a.id === id);
     if (!article) return;
@@ -334,8 +479,9 @@
       <span>✍️ ${escapeHtml(article.author || "रेलवॉच")}</span>
     `;
 
+    renderArticleVideo(article);
     const imgWrap = document.getElementById("articleViewImgWrap");
-    imgWrap.innerHTML = mediaMarkup(article);
+    imgWrap.innerHTML = photoStripMarkup(article) || mediaMarkup(article);
 
     const summaryEl = document.getElementById("articleViewSummary");
     summaryEl.textContent = article.summary || "";
@@ -430,6 +576,8 @@
     state,
     escapeHtml,
     formatDisplayDate,
+    getArticleImages,
+    photoStripMarkup,
     showToast,
     saveLocalArticles,
     saveLocalSettings,

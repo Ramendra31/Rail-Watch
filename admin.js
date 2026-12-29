@@ -76,6 +76,11 @@
     $("editArticleId").value = "";
     $("newsDate").value = new Date().toISOString().slice(0, 10);
     $("newsAuthor").value = "बृज मोहन निरंजन";
+    const authorSel = $("newsAuthorSelect");
+    if (authorSel) {
+      authorSel.value = "बृज मोहन निरंजन";
+      $("newsAuthor").hidden = true;
+    }
     slotDataUrls = ["", "", ""];
     pendingSlotTasks = [null, null, null];
     for (let i = 0; i < SLOT_COUNT; i++) {
@@ -184,7 +189,18 @@
     $("newsTitle").value = a.title;
     $("newsCategory").value = a.category;
     $("newsDate").value = a.date;
-    $("newsAuthor").value = a.author || "बृज मोहन निरंजन";
+    const editAuthor = a.author || "बृज मोहन निरंजन";
+    $("newsAuthor").value = editAuthor;
+    const authorSel = $("newsAuthorSelect");
+    if (authorSel) {
+      if (editAuthor === "बृज मोहन निरंजन" || editAuthor === "अनिल शर्मा") {
+        authorSel.value = editAuthor;
+        $("newsAuthor").hidden = true;
+      } else {
+        authorSel.value = "__custom__";
+        $("newsAuthor").hidden = false;
+      }
+    }
     $("newsSummary").value = a.summary || "";
     $("newsContent").value = a.content || "";
     $("newsBreaking").checked = Boolean(a.breaking);
@@ -519,6 +535,20 @@
     $("newsForm").addEventListener("submit", handleNewsSubmit);
     $("cancelEditBtn").addEventListener("click", resetForm);
     $("settingsForm").addEventListener("submit", handleSettingsSubmit);
+
+    const authorSelect = $("newsAuthorSelect");
+    if (authorSelect) {
+      authorSelect.addEventListener("change", () => {
+        if (authorSelect.value === "__custom__") {
+          $("newsAuthor").hidden = false;
+          $("newsAuthor").value = "";
+          $("newsAuthor").focus();
+        } else {
+          $("newsAuthor").hidden = true;
+          $("newsAuthor").value = authorSelect.value;
+        }
+      });
+    }
 
     for (let i = 0; i < SLOT_COUNT; i++) {
       const fileEl = $(`newsImageFile${i}`);

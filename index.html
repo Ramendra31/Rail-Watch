@@ -427,8 +427,13 @@
             </div>
 
             <div class="form-group">
-              <label for="newsAuthor">रिपोर्टर / संपादक का नाम</label>
-              <input type="text" id="newsAuthor" value="बृज मोहन निरंजन" />
+              <label for="newsAuthorSelect">संपादक / रिपोर्टर का नाम चुनें</label>
+              <select id="newsAuthorSelect">
+                <option value="बृज मोहन निरंजन">बृज मोहन निरंजन (समाचार संपादक)</option>
+                <option value="अनिल शर्मा">अनिल शर्मा (प्रधान संपादक)</option>
+                <option value="__custom__">अन्य नाम लिखें...</option>
+              </select>
+              <input type="text" id="newsAuthor" value="बृज मोहन निरंजन" placeholder="अन्य रिपोर्टर का नाम लिखें" hidden />
             </div>
 
             <div class="form-group">
@@ -717,6 +722,6 @@
   <script src="install-app.js?v=2"></script>
   <script src="polish.js?v=1"></script>
   <script src="voice.js?v=1"></script>
-  <script src="admin.js?v=3"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>
